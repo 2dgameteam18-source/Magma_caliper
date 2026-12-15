@@ -1029,7 +1029,78 @@
       }
     ];
   }
-  const api = { buildLevelsData };
+
+  function cloneLevel(levelId) {
+    const all = buildLevelsData();
+    const found = all.find(function (lvl) { return lvl.id === levelId; });
+    if (!found) return null;
+    return JSON.parse(JSON.stringify(found));
+  }
+
+  function getLevelSummaries() {
+    return buildLevelsData().map(function (lvl) {
+      return {
+        id: lvl.id,
+        name: lvl.name,
+        difficulty: lvl.difficulty,
+        description: lvl.description,
+        challengeCount: lvl.stations.reduce(function (sum, s) { return sum + s.challenges.length; }, 0),
+        tokenCount: lvl.tokens.length
+      };
+    });
+  }
+
+  function validateAllLevels() {
+    const levels = buildLevelsData();
+    const expectedChallenges = [3, 4, 4, 5, 5, 5, 6, 6, 7, 8];
+    const errors = [];
+
+    if (levels.length !== 10) {
+      errors.push('Expected 10 levels, found ' + levels.length);
+    }
+
+    const seenNames = new Set();
+    levels.forEach(function (lvl, idx) {
+      if (lvl.id !== idx + 1) errors.push('Level ID mismatch at index ' + idx);
+      if (seenNames.has(lvl.name)) errors.push('Duplicate level name: ' + lvl.name);
+      seenNames.add(lvl.name);
+
+      if (!lvl.spawn || typeof lvl.spawn.x !== 'number') errors.push('Missing spawn in level ' + lvl.id);
+      if (!lvl.exitGate || typeof lvl.exitGate.x !== 'number') errors.push('Missing exitGate in level ' + lvl.id);
+      if (!Array.isArray(lvl.platforms) || lvl.platforms.length < 4) errors.push('Insufficient platforms in level ' + lvl.id);
+      if (!Array.isArray(lvl.lavaZones) || lvl.lavaZones.length === 0) errors.push('Missing lavaZones in level ' + lvl.id);
+
+      let totalChallenges = 0;
+      lvl.stations.forEach(function (st) {
+        st.challenges.forEach(function (c) {
+          totalChallenges++;
+          if (c.actualMm < 2 || c.actualMm > 39 || Math.abs(Math.round(c.actualMm * 20) - c.actualMm * 20) > 1e-6) {
+            errors.push('Invalid actualMm ' + c.actualMm + ' in level ' + lvl.id);
+          }
+          if (c.targetMm < 2 || c.targetMm > 39 || Math.abs(Math.round(c.targetMm * 20) - c.targetMm * 20) > 1e-6) {
+            errors.push('Invalid targetMm ' + c.targetMm + ' in level ' + lvl.id);
+          }
+          if (c.toleranceMm <= 0 || Math.abs(Math.round(c.toleranceMm * 20) - c.toleranceMm * 20) > 1e-6) {
+            errors.push('Invalid toleranceMm ' + c.toleranceMm + ' in level ' + lvl.id);
+          }
+        });
+      });
+
+      if (totalChallenges !== expectedChallenges[idx]) {
+        errors.push('Level ' + lvl.id + ' expected ' + expectedChallenges[idx] + ' challenges, got ' + totalChallenges);
+      }
+    });
+
+    return { valid: errors.length === 0, errors: errors, levelCount: levels.length };
+  }
+
+  const api = {
+    buildLevelsData,
+    cloneLevel,
+    getLevelSummaries,
+    validateAllLevels
+  };
+
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   }
