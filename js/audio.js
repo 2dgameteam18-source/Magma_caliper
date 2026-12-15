@@ -148,8 +148,82 @@
       return enabled;
     }
 
-    return { isEnabled, setEnabled, startAmbience, stopAmbience };
+    return {
+      isEnabled,
+      setEnabled,
+      unlock: function () {
+        if (enabled) {
+          ensureContext();
+          startAmbience();
+        }
+      },
+      startAmbience,
+      stopAmbience,
+      playJump: function () {
+        playTone(210, 0.14, 'square', 0.16, 460);
+      },
+      playLand: function () {
+        playNoiseBurst(0.08, 280, 0.12);
+      },
+      playToken: function () {
+        playTone(660, 0.09, 'triangle', 0.22, 880);
+        setTimeout(function () { playTone(990, 0.14, 'sine', 0.22, 1320); }, 55);
+      },
+      playCaliperTick: function () {
+        playTone(1200, 0.025, 'triangle', 0.08, 950);
+      },
+      playCorrectMeasurement: function () {
+        playTone(523.25, 0.1, 'triangle', 0.22);
+        setTimeout(function () { playTone(659.25, 0.15, 'triangle', 0.22); }, 80);
+      },
+      playIncorrectMeasurement: function () {
+        playTone(190, 0.18, 'sawtooth', 0.2, 130);
+      },
+      playAccept: function () {
+        playTone(523.25, 0.09, 'sine', 0.2);
+        setTimeout(function () { playTone(659.25, 0.09, 'sine', 0.2); }, 70);
+        setTimeout(function () { playTone(783.99, 0.16, 'sine', 0.24); }, 140);
+      },
+      playReject: function () {
+        playTone(440, 0.09, 'triangle', 0.2);
+        setTimeout(function () { playTone(587.33, 0.14, 'triangle', 0.22); }, 70);
+      },
+      playLavaHit: function () {
+        playNoiseBurst(0.32, 420, 0.3);
+        playTone(150, 0.28, 'sawtooth', 0.22, 65);
+      },
+      playVentWarn: function () {
+        playNoiseBurst(0.18, 700, 0.08);
+      },
+      playVentErupt: function () {
+        playNoiseBurst(0.35, 950, 0.25);
+        playTone(110, 0.25, 'sawtooth', 0.16, 75);
+      },
+      playWind: function () {
+        playNoiseBurst(0.45, 520, 0.07);
+      },
+      playCheckpoint: function () {
+        playTone(440, 0.1, 'sine', 0.2);
+        setTimeout(function () { playTone(880, 0.2, 'sine', 0.22); }, 80);
+      },
+      playLevelComplete: function () {
+        [523.25, 659.25, 783.99, 1046.5].forEach(function (f, idx) {
+          setTimeout(function () { playTone(f, 0.18, 'triangle', 0.24); }, idx * 95);
+        });
+      },
+      playGameOver: function () {
+        [330, 277.18, 220, 164.81].forEach(function (f, idx) {
+          setTimeout(function () { playTone(f, 0.22, 'sawtooth', 0.18); }, idx * 130);
+        });
+      },
+      playVictory: function () {
+        [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach(function (f, idx) {
+          setTimeout(function () { playTone(f, 0.24, 'triangle', 0.26); }, idx * 110);
+        });
+      }
+    };
   }
+
   const api = { createAudioManager };
 
   if (typeof module !== 'undefined' && module.exports) {
