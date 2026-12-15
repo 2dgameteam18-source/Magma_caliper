@@ -789,6 +789,244 @@
         exitGate: { x: 2850, y: 264, w: 56, h: 86 }
       },
 
+      // ============================================================
+      // LEVEL 9: Forge of Tolerance (Hard) — 7 challenges, timed + limited attempts
+      // ============================================================
+      {
+        id: 9,
+        name: 'Forge of Tolerance',
+        difficulty: 'Hard',
+        description: '7 strict forge checks under countdown timers and 3-attempt limits!',
+        width: 3120,
+        height: 800,
+        theme: {
+          skyTop: '#1c0906',
+          skyBottom: '#421409',
+          basaltMain: '#362220',
+          basaltTop: '#633c38',
+          accentGlow: '#ff3d00',
+          machinery: 'pistons'
+        },
+        spawn: { x: 65, y: 550 },
+        wind: { enabled: true, period: 6.0, duration: 2.6, strength: 195, alternate: true, dir: -1 },
+        platforms: [
+          { id: 'l9_p1', x: 0, y: 610, w: 300, h: 190, type: 'steel' },
+          { id: 'l9_c1', x: 360, y: 560, w: 120, h: 22, type: 'crusted', crackDelay: 1.0, respawnDelay: 2.5 },
+          { id: 'l9_p2', x: 540, y: 510, w: 300, h: 290, type: 'basalt' },
+          { id: 'l9_m1', x: 900, y: 490, startX: 900, startY: 500, endX: 1060, endY: 420, w: 105, h: 24, speed: 1.8, phase: 0, type: 'moving' },
+          { id: 'l9_p3', x: 1220, y: 420, w: 320, h: 380, type: 'steel' },
+          { id: 'l9_c2', x: 1610, y: 430, w: 120, h: 22, type: 'crusted', crackDelay: 0.95, respawnDelay: 2.4 },
+          { id: 'l9_p4', x: 1800, y: 460, w: 320, h: 340, type: 'basalt' },
+          { id: 'l9_m2', x: 2180, y: 440, startX: 2180, startY: 460, endX: 2340, endY: 360, w: 105, h: 24, speed: 1.85, phase: 1.1, type: 'moving' },
+          { id: 'l9_p5', x: 2500, y: 370, w: 240, h: 430, type: 'steel' },
+          { id: 'l9_p6', x: 2810, y: 330, w: 310, h: 470, type: 'basalt' }
+        ],
+        lavaZones: [
+          { x: 300, y: 725, w: 240, h: 75 },
+          { x: 840, y: 725, w: 380, h: 75 },
+          { x: 1540, y: 725, w: 260, h: 75 },
+          { x: 2120, y: 725, w: 380, h: 75 },
+          { x: 2740, y: 725, w: 70, h: 75 }
+        ],
+        vents: [
+          { id: 'v9_1', x: 615, y: 490, w: 36, h: 20, dir: 'up', cycleDuration: 3.6, warnDuration: 0.9, activeDuration: 1.3, phaseOffset: 0.2, flameLength: 130 },
+          { id: 'v9_2', x: 1300, y: 400, w: 36, h: 20, dir: 'up', cycleDuration: 3.5, warnDuration: 0.9, activeDuration: 1.3, phaseOffset: 1.3, flameLength: 130 },
+          { id: 'v9_3', x: 1885, y: 440, w: 36, h: 20, dir: 'up', cycleDuration: 3.6, warnDuration: 0.9, activeDuration: 1.4, phaseOffset: 2.2, flameLength: 135 },
+          { id: 'v9_4', x: 2575, y: 350, w: 36, h: 20, dir: 'up', cycleDuration: 3.4, warnDuration: 0.85, activeDuration: 1.3, phaseOffset: 0.7, flameLength: 125 }
+        ],
+        checkpoints: [
+          { id: 'l9_cp1', x: 1250, y: 364, w: 32, h: 56, activated: false },
+          { id: 'l9_cp2', x: 1830, y: 404, w: 32, h: 56, activated: false }
+        ],
+        stations: [
+          {
+            id: 'l9_s1',
+            name: 'Anvil Bench I',
+            x: 730,
+            y: 446,
+            w: 58,
+            h: 64,
+            challenges: [
+              ch('Tempered Pin', 'pin', 14.05, 14.00, 0.05, { timeLimitSec: 40, maxAttempts: 3 }),
+              ch('Scrap Gear', 'gear', 17.65, 17.50, 0.05, { timeLimitSec: 40, maxAttempts: 3 })
+            ]
+          },
+          {
+            id: 'l9_s2',
+            name: 'Anvil Bench II',
+            x: 1410,
+            y: 356,
+            w: 58,
+            h: 64,
+            challenges: [
+              ch('Forge Bushing', 'bushing', 23.45, 23.50, 0.05, { timeLimitSec: 40, maxAttempts: 3 }),
+              ch('Oversize Collar', 'collar', 28.15, 28.00, 0.05, { timeLimitSec: 40, maxAttempts: 3 })
+            ]
+          },
+          {
+            id: 'l9_s3',
+            name: 'Crucible Station',
+            x: 2010,
+            y: 396,
+            w: 58,
+            h: 64,
+            challenges: [
+              ch('Crucible Valve', 'pin', 31.80, 31.85, 0.05, { timeLimitSec: 38, maxAttempts: 3 }),
+              ch('Warped Flange', 'flange', 20.30, 20.50, 0.05, { timeLimitSec: 38, maxAttempts: 3 })
+            ]
+          },
+          {
+            id: 'l9_s4',
+            name: 'Master Seal Forge',
+            x: 2855,
+            y: 266,
+            w: 58,
+            h: 64,
+            challenges: [
+              ch('Master Tolerance Key', 'pin', 35.50, 35.50, 0.05, { timeLimitSec: 38, maxAttempts: 3 })
+            ]
+          }
+        ],
+        tokens: [
+          tok(180, 576, true),
+          tok(415, 526, false),
+          tok(590, 476, true),
+          tok(800, 476, true),
+          tok(990, 405, false),
+          tok(1270, 386, true),
+          tok(1500, 386, true),
+          tok(1665, 396, false),
+          tok(1855, 426, true),
+          tok(2075, 426, true),
+          tok(2270, 345, false),
+          tok(2530, 336, true),
+          tok(2675, 336, true),
+          tok(2940, 296, true)
+        ],
+        exitGate: { x: 3015, y: 244, w: 56, h: 86 }
+      },
+
+      // ============================================================
+      // LEVEL 10: Final Magma Escape (Very Hard) — 8 challenges, all hazards combined
+      // ============================================================
+      {
+        id: 10,
+        name: 'Final Magma Escape',
+        difficulty: 'Very Hard',
+        description: 'Ascend the erupting caldera! Complete all 8 master calibrations to unlock the Grand Escape Portal.',
+        width: 3420,
+        height: 840,
+        theme: {
+          skyTop: '#190507',
+          skyBottom: '#52150c',
+          basaltMain: '#2b181d',
+          basaltTop: '#6b323b',
+          accentGlow: '#ffd54f',
+          machinery: 'gears'
+        },
+        spawn: { x: 75, y: 590 },
+        wind: { enabled: true, period: 5.5, duration: 2.7, strength: 215, alternate: true, dir: 1 },
+        platforms: [
+          { id: 'l10_p1', x: 0, y: 650, w: 290, h: 190, type: 'basalt' },
+          { id: 'l10_c1', x: 350, y: 600, w: 115, h: 22, type: 'crusted', crackDelay: 0.95, respawnDelay: 2.4 },
+          { id: 'l10_p2', x: 525, y: 540, w: 300, h: 300, type: 'steel' },
+          { id: 'l10_m1', x: 885, y: 520, startX: 885, startY: 540, endX: 1045, endY: 450, w: 100, h: 24, speed: 1.95, phase: 0, type: 'moving' },
+          { id: 'l10_p3', x: 1205, y: 450, w: 320, h: 390, type: 'basalt' },
+          { id: 'l10_c2', x: 1590, y: 420, w: 115, h: 22, type: 'crusted', crackDelay: 0.9, respawnDelay: 2.3 },
+          { id: 'l10_p4', x: 1770, y: 450, w: 320, h: 390, type: 'steel' },
+          { id: 'l10_m2', x: 2150, y: 430, startX: 2150, startY: 450, endX: 2300, endY: 360, w: 100, h: 24, speed: 2.0, phase: 0.9, type: 'moving' },
+          { id: 'l10_p5', x: 2460, y: 370, w: 300, h: 470, type: 'basalt' },
+          { id: 'l10_c3', x: 2820, y: 340, w: 115, h: 22, type: 'crusted', crackDelay: 0.9, respawnDelay: 2.3 },
+          { id: 'l10_m3', x: 2980, y: 340, startX: 2980, startY: 360, endX: 2980, endY: 270, w: 100, h: 24, speed: 1.9, phase: 0.4, type: 'moving' },
+          { id: 'l10_p6', x: 3130, y: 280, w: 290, h: 560, type: 'steel' }
+        ],
+        lavaZones: [
+          { x: 290, y: 760, w: 235, h: 80 },
+          { x: 825, y: 760, w: 380, h: 80 },
+          { x: 1525, y: 760, w: 245, h: 80 },
+          { x: 2090, y: 760, w: 370, h: 80 },
+          { x: 2760, y: 760, w: 370, h: 80 }
+        ],
+        vents: [
+          { id: 'v10_1', x: 600, y: 520, w: 36, h: 20, dir: 'up', cycleDuration: 3.4, warnDuration: 0.85, activeDuration: 1.3, phaseOffset: 0.1, flameLength: 135 },
+          { id: 'v10_2', x: 1295, y: 430, w: 36, h: 20, dir: 'up', cycleDuration: 3.3, warnDuration: 0.85, activeDuration: 1.3, phaseOffset: 1.2, flameLength: 135 },
+          { id: 'v10_3', x: 1850, y: 430, w: 36, h: 20, dir: 'up', cycleDuration: 3.4, warnDuration: 0.85, activeDuration: 1.3, phaseOffset: 2.0, flameLength: 135 },
+          { id: 'v10_4', x: 2540, y: 350, w: 36, h: 20, dir: 'up', cycleDuration: 3.2, warnDuration: 0.8, activeDuration: 1.3, phaseOffset: 0.5, flameLength: 135 }
+        ],
+        checkpoints: [
+          { id: 'l10_cp1', x: 1235, y: 394, w: 32, h: 56, activated: false },
+          { id: 'l10_cp2', x: 2490, y: 314, w: 32, h: 56, activated: false }
+        ],
+        stations: [
+          {
+            id: 'l10_s1',
+            name: 'Caldera Bench I',
+            x: 715,
+            y: 476,
+            w: 58,
+            h: 64,
+            challenges: [
+              ch('Core Heat Pin', 'pin', 10.55, 10.50, 0.05, { timeLimitSec: 36, maxAttempts: 3 }),
+              ch('Fractured Gear', 'gear', 15.90, 15.75, 0.05, { timeLimitSec: 36, maxAttempts: 3 })
+            ]
+          },
+          {
+            id: 'l10_s2',
+            name: 'Caldera Bench II',
+            x: 1410,
+            y: 386,
+            w: 58,
+            h: 64,
+            challenges: [
+              ch('Piston Bushing', 'bushing', 22.45, 22.50, 0.05, { timeLimitSec: 36, maxAttempts: 3 }),
+              ch('Cracked Collar', 'collar', 25.25, 25.00, 0.05, { timeLimitSec: 36, maxAttempts: 3 })
+            ]
+          },
+          {
+            id: 'l10_s3',
+            name: 'Magma Core Bench',
+            x: 1975,
+            y: 386,
+            w: 58,
+            h: 64,
+            challenges: [
+              ch('Pressure Flange', 'flange', 29.95, 30.00, 0.05, { timeLimitSec: 36, maxAttempts: 3 }),
+              ch('Reject Stem', 'pin', 18.20, 18.00, 0.05, { timeLimitSec: 36, maxAttempts: 3 })
+            ]
+          },
+          {
+            id: 'l10_s4',
+            name: 'Grand Portal Lock',
+            x: 2665,
+            y: 306,
+            w: 58,
+            h: 64,
+            challenges: [
+              ch('Portal Bearing', 'bushing', 34.05, 34.00, 0.05, { timeLimitSec: 36, maxAttempts: 3 }),
+              ch('Escape Key Pin', 'pin', 37.50, 37.50, 0.05, { timeLimitSec: 36, maxAttempts: 3 })
+            ]
+          }
+        ],
+        tokens: [
+          tok(175, 616, true),
+          tok(400, 566, false),
+          tok(560, 506, true),
+          tok(785, 506, true),
+          tok(975, 435, false),
+          tok(1255, 416, true),
+          tok(1365, 416, true),
+          tok(1640, 386, false),
+          tok(1810, 416, true),
+          tok(1920, 416, true),
+          tok(2240, 355, false),
+          tok(2505, 336, true),
+          tok(2620, 336, true),
+          tok(2870, 306, false),
+          tok(3025, 230, false),
+          tok(3205, 246, true)
+        ],
+        exitGate: { x: 3305, y: 194, w: 60, h: 86, isFinalExit: true }
+      }
     ];
   }
   const api = { buildLevelsData };
