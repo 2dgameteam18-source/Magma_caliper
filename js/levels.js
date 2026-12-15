@@ -568,6 +568,227 @@
         exitGate: { x: 2450, y: 284, w: 56, h: 86 }
       },
 
+      // ============================================================
+      // LEVEL 7: Precision Chamber (Medium-Hard) — 6 challenges, ±0.05 mm strict
+      // ============================================================
+      {
+        id: 7,
+        name: 'Precision Chamber',
+        difficulty: 'Medium-Hard',
+        description: 'Strict ±0.05 mm tolerances! Navigate moving spans and erupting vents.',
+        width: 2720,
+        height: 760,
+        theme: {
+          skyTop: '#0b0e16',
+          skyBottom: '#1c182a',
+          basaltMain: '#2b293b',
+          basaltTop: '#4c4969',
+          accentGlow: '#00e5ff',
+          machinery: 'gears'
+        },
+        spawn: { x: 65, y: 520 },
+        wind: { enabled: false },
+        platforms: [
+          { id: 'l7_p1', x: 0, y: 580, w: 290, h: 180, type: 'steel' },
+          { id: 'l7_m1', x: 350, y: 530, startX: 350, startY: 540, endX: 500, endY: 460, w: 105, h: 24, speed: 1.7, phase: 0, type: 'moving' },
+          { id: 'l7_p2', x: 660, y: 460, w: 280, h: 300, type: 'basalt' },
+          { id: 'l7_m2', x: 1000, y: 450, startX: 1000, startY: 480, endX: 1140, endY: 480, w: 100, h: 24, speed: 1.85, phase: 1.0, type: 'moving' },
+          { id: 'l7_p3', x: 1300, y: 470, w: 300, h: 290, type: 'steel' },
+          { id: 'l7_p4', x: 1680, y: 400, w: 260, h: 360, type: 'basalt' },
+          { id: 'l7_m3', x: 2000, y: 410, startX: 2000, startY: 430, endX: 2150, endY: 340, w: 100, h: 24, speed: 1.75, phase: 0.4, type: 'moving' },
+          { id: 'l7_p5', x: 2310, y: 350, w: 410, h: 410, type: 'steel' }
+        ],
+        lavaZones: [
+          { x: 290, y: 690, w: 370, h: 70 },
+          { x: 940, y: 690, w: 360, h: 70 },
+          { x: 1600, y: 690, w: 80, h: 70 },
+          { x: 1940, y: 690, w: 370, h: 70 }
+        ],
+        vents: [
+          { id: 'v7_1', x: 720, y: 440, w: 36, h: 20, dir: 'up', cycleDuration: 3.8, warnDuration: 1.0, activeDuration: 1.3, phaseOffset: 0.4, flameLength: 130 },
+          { id: 'v7_2', x: 1380, y: 450, w: 36, h: 20, dir: 'up', cycleDuration: 3.8, warnDuration: 1.0, activeDuration: 1.4, phaseOffset: 1.9, flameLength: 130 },
+          { id: 'v7_3', x: 1750, y: 380, w: 36, h: 20, dir: 'up', cycleDuration: 3.6, warnDuration: 0.9, activeDuration: 1.3, phaseOffset: 0.0, flameLength: 125 }
+        ],
+        checkpoints: [
+          { id: 'l7_cp1', x: 1330, y: 414, w: 32, h: 56, activated: false }
+        ],
+        stations: [
+          {
+            id: 'l7_s1',
+            name: 'Micron Bench I',
+            x: 825,
+            y: 396,
+            w: 58,
+            h: 64,
+            challenges: [
+              ch('Precision Jewel Pin', 'pin', 12.55, 12.50, 0.05),
+              ch('Out-of-Spec Spur', 'gear', 16.40, 16.50, 0.05)
+            ]
+          },
+          {
+            id: 'l7_s2',
+            name: 'Micron Bench II',
+            x: 1500,
+            y: 406,
+            w: 58,
+            h: 64,
+            challenges: [
+              ch('Calibrated Sleeve', 'bushing', 21.95, 22.00, 0.05),
+              ch('Rejected Collar', 'collar', 24.15, 24.00, 0.05)
+            ]
+          },
+          {
+            id: 'l7_s3',
+            name: 'Micron Vault Bench',
+            x: 2400,
+            y: 286,
+            w: 58,
+            h: 64,
+            challenges: [
+              ch('Vault Spindle', 'pin', 30.05, 30.00, 0.05),
+              ch('Vault Lock Ring', 'flange', 33.20, 33.00, 0.05)
+            ]
+          }
+        ],
+        tokens: [
+          tok(175, 546, false),
+          tok(430, 420, false),
+          tok(685, 426, false),
+          tok(895, 426, false),
+          tok(1080, 430, false),
+          tok(1335, 436, false),
+          tok(1450, 436, false),
+          tok(1705, 366, false),
+          tok(1875, 366, false),
+          tok(2090, 300, false),
+          tok(2340, 316, false),
+          tok(2520, 316, false)
+        ],
+        exitGate: { x: 2610, y: 264, w: 56, h: 86 }
+      },
+
+      // ============================================================
+      // LEVEL 8: Magma Labyrinth (Hard) — 6 challenges, upper/lower routes, crusted platforms, wind, vents
+      // ============================================================
+      {
+        id: 8,
+        name: 'Magma Labyrinth',
+        difficulty: 'Hard',
+        description: 'Choose upper or lower cavern tunnels! Watch disappearing basalt-crust ledges.',
+        width: 2960,
+        height: 820,
+        theme: {
+          skyTop: '#16080d',
+          skyBottom: '#2b121c',
+          basaltMain: '#38242e',
+          basaltTop: '#613c4e',
+          accentGlow: '#ff4081',
+          machinery: 'pipes'
+        },
+        spawn: { x: 65, y: 560 },
+        wind: { enabled: true, period: 7.0, duration: 2.6, strength: 165, alternate: true, dir: 1 },
+        platforms: [
+          { id: 'l8_start', x: 0, y: 620, w: 300, h: 200, type: 'basalt' },
+          // Branch hub
+          { id: 'l8_hub', x: 370, y: 540, w: 220, h: 280, type: 'basalt' },
+          // UPPER ROUTE (Crusted ledges + wind)
+          { id: 'l8_u1', x: 640, y: 450, w: 120, h: 22, type: 'crusted', crackDelay: 1.15, respawnDelay: 2.6 },
+          { id: 'l8_u2', x: 830, y: 380, w: 240, h: 26, type: 'steel' },
+          { id: 'l8_u3', x: 1140, y: 350, w: 120, h: 22, type: 'crusted', crackDelay: 1.05, respawnDelay: 2.6 },
+          { id: 'l8_u4', x: 1330, y: 340, w: 280, h: 26, type: 'steel' },
+          { id: 'l8_u5', x: 1680, y: 390, w: 130, h: 22, type: 'crusted', crackDelay: 1.05, respawnDelay: 2.6 },
+          // LOWER ROUTE (Vents + moving platforms)
+          { id: 'l8_lo1', x: 650, y: 610, w: 240, h: 210, type: 'basalt' },
+          { id: 'l8_lo2', x: 960, y: 600, startX: 960, startY: 600, endX: 1120, endY: 600, w: 110, h: 24, speed: 1.6, phase: 0, type: 'moving' },
+          { id: 'l8_lo3', x: 1290, y: 590, w: 300, h: 230, type: 'basalt' },
+          { id: 'l8_lo4', x: 1660, y: 560, w: 130, h: 22, type: 'crusted', crackDelay: 1.1, respawnDelay: 2.6 },
+          // Rejoin central bastion
+          { id: 'l8_mid', x: 1870, y: 480, w: 320, h: 340, type: 'basalt' },
+          { id: 'l8_c1', x: 2260, y: 440, w: 125, h: 22, type: 'crusted', crackDelay: 1.0, respawnDelay: 2.5 },
+          { id: 'l8_m2', x: 2440, y: 420, startX: 2440, startY: 440, endX: 2440, endY: 320, w: 110, h: 24, speed: 1.7, phase: 0.7, type: 'moving' },
+          { id: 'l8_end', x: 2610, y: 350, w: 350, h: 470, type: 'basalt' }
+        ],
+        lavaZones: [
+          { x: 300, y: 745, w: 70, h: 75 },
+          { x: 590, y: 745, w: 60, h: 75 },
+          { x: 890, y: 745, w: 400, h: 75 },
+          { x: 1590, y: 745, w: 280, h: 75 },
+          { x: 2190, y: 745, w: 420, h: 75 }
+        ],
+        vents: [
+          { id: 'v8_1', x: 755, y: 590, w: 36, h: 20, dir: 'up', cycleDuration: 4.0, warnDuration: 1.0, activeDuration: 1.3, phaseOffset: 0.2, flameLength: 110 },
+          { id: 'v8_2', x: 1410, y: 570, w: 36, h: 20, dir: 'up', cycleDuration: 3.9, warnDuration: 1.0, activeDuration: 1.3, phaseOffset: 1.8, flameLength: 115 },
+          { id: 'v8_3', x: 2020, y: 460, w: 36, h: 20, dir: 'up', cycleDuration: 3.8, warnDuration: 1.0, activeDuration: 1.3, phaseOffset: 0.9, flameLength: 130 }
+        ],
+        checkpoints: [
+          { id: 'l8_cp1', x: 410, y: 484, w: 32, h: 56, activated: false },
+          { id: 'l8_cp2', x: 1900, y: 424, w: 32, h: 56, activated: false }
+        ],
+        stations: [
+          {
+            id: 'l8_s1',
+            name: 'Upper Skywalk Bench',
+            x: 940,
+            y: 316,
+            w: 58,
+            h: 64,
+            challenges: [
+              ch('Labyrinth Key Pin', 'pin', 15.15, 15.20, 0.05),
+              ch('Broken Truss Gear', 'gear', 19.60, 19.40, 0.05)
+            ]
+          },
+          {
+            id: 'l8_s2',
+            name: 'Upper Vault Bench',
+            x: 1440,
+            y: 276,
+            w: 58,
+            h: 64,
+            challenges: [
+              ch('Vault Bushing', 'bushing', 26.85, 26.85, 0.05)
+            ]
+          },
+          {
+            id: 'l8_s3',
+            name: 'Lower Magma Bench',
+            x: 1490,
+            y: 526,
+            w: 58,
+            h: 64,
+            challenges: [
+              ch('Sump Valve Collar', 'collar', 11.90, 12.00, 0.05)
+            ]
+          },
+          {
+            id: 'l8_s4',
+            name: 'Bastion Lock Bench',
+            x: 2095,
+            y: 416,
+            w: 58,
+            h: 64,
+            challenges: [
+              ch('Bastion Bolt', 'pin', 29.40, 29.50, 0.05),
+              ch('Bastion Flange', 'flange', 31.05, 31.00, 0.05)
+            ]
+          }
+        ],
+        tokens: [
+          tok(180, 586, true),
+          tok(500, 506, true),
+          tok(695, 416, false),
+          tok(880, 346, true),
+          tok(1195, 316, false),
+          tok(1380, 306, true),
+          tok(710, 576, true),
+          tok(1060, 550, false),
+          tok(1340, 556, true),
+          tok(1960, 446, true),
+          tok(2320, 406, false),
+          tok(2690, 316, true)
+        ],
+        exitGate: { x: 2850, y: 264, w: 56, h: 86 }
+      },
+
     ];
   }
   const api = { buildLevelsData };
