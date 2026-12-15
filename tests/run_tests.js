@@ -172,5 +172,98 @@ test('Lava detection, vent cycles, and wind force on lightweight tokens', () => 
   assert.ok(token.x > 100, 'Wind should physically push lightweight token');
 });
 
+// 4. Storage & Level Unlocking
+test('Storage unlocking, scoring, sound preference, and confirmed reset', () => {
+  const mem = {};
+  const mockLS = {
+    getItem: (k) => (k in mem ? mem[k] : null),
+    setItem: (k, v) => { mem[k] = String(v); }
+  };
+  const sm = Storage.createStorageManager(mockLS);
+  assert.strictEqual(sm.isLevelUnlocked(1), true);
+  assert.strictEqual(sm.isLevelUnlocked(2), false);
+  assert.strictEqual(sm.hasSavedProgress(), false);
+
+  sm.recordLevelCompletion(1, { score: 450, timeSec: 42.3, tokensCollected: 5, maxTokens: 6, accuracy: 90 });
+  assert.strictEqual(sm.isLevelUnlocked(2), true);
+  assert.strictEqual(sm.isLevelCompleted(1), true);
+  assert.strictEqual(sm.hasSavedProgress(), true);
+
+  // Reload from backend
+  const sm2 = Storage.createStorageManager(mockLS);
+  assert.strictEqual(sm2.isLevelUnlocked(2), true);
+  assert.strictEqual(sm2.getTotals().totalScore, 450);
+  assert.strictEqual(sm2.getTotals().totalTokens, 5);
+
+  sm2.setSoundEnabled(false);
+  assert.strictEqual(sm2.getState().soundEnabled, false);
+
+  sm2.resetProgress();
+  assert.strictEqual(sm2.isLevelUnlocked(1), true);
+  assert.strictEqual(sm2.isLevelUnlocked(2), false);
+  assert.strictEqual(sm2.getTotals().totalScore, 0);
+  assert.strictEqual(sm2.getState().soundEnabled, false);
+});
+
+// 5. All 10 Levels validation & geometry/reachability audit
+test('All 10 levels validate cleanly with exact challenge counts and reachable geometry', () => {
+  const validation = Levels.validateAllLevels();
+  assert.strictEqual(validation.valid, true, 'Validation errors: ' + validation.errors.join('; '));
+  assert.strictEqual(validation.levelCount, 10);
+
+  const levels = Levels.buildLevelsData();
+  levels.forEach((lvl) => {
+    // Check spawn rests cleanly above a solid platform
+    const spawnSupport = lvl.platforms.some((p) =>
+      lvl.spawn.x + 14 >= p.x && lvl.spawn.x + 14 <= p.x + p.w && p.y >= lvl.spawn.y + 42 && p.y <= lvl.spawn.y + 80
+    );
+    assert.ok(spawnSupport, `Level ${lvl.id} spawn (${lvl.spawn.x},${lvl.spawn.y}) has no nearby floor below`);
+
+    // Check every station sits on a platform
+    lvl.stations.forEach((st) => {
+      const onPlat = lvl.platforms.some((p) =>
+        st.x >= p.x - 5 && st.x + st.w <= p.x + p.w + 5 && Math.abs((st.y + st.h) - p.y) <= 2
+      );
+      assert.ok(onPlat, `Level ${lvl.id} station ${st.id} is floating off platform`);
+    });
+
+    // Check exit gate sits on a platform
+    const gateOnPlat = lvl.platforms.some((p) =>
+      lvl.exitGate.x >= p.x - 5 && lvl.exitGate.x + lvl.exitGate.w <= p.x + p.w + 5 &&
+      Math.abs((lvl.exitGate.y + lvl.exitGate.h) - p.y) <= 2
+    );
+    assert.ok(gateOnPlat, `Level ${lvl.id} exitGate is floating off platform`);
+
+    // Check tokens are not embedded inside static platforms
+    lvl.tokens.forEach((t, idx) => {
+      const box = { x: t.x + 2, y: t.y + 2, w: t.r * 2 - 4, h: t.r * 2 - 4 };
+      const inside = lvl.platforms.some((p) => p.type !== 'moving' && Physics.rectsOverlap(box, p));
+      assert.ok(!inside, `Level ${lvl.id} token #${idx} overlaps solid platform`);
+    });
+
+    // Check jump step-ups: every platform should be reachable within max jump height (~115 px)
+    // from at least one lower/adjacent platform or moving platform
+    const maxStepUp = 110;
+    const maxGap = 190;
+    lvl.platforms.forEach((p) => {
+      if (p.id === lvl.platforms[0].id) return;
+      const pTop = p.type === 'moving' ? Math.min(p.startY, p.endY) : p.y;
+      const pLeft = p.type === 'moving' ? Math.min(p.startX, p.endX) : p.x;
+      const pRight = (p.type === 'moving' ? Math.max(p.startX, p.endX) : p.x) + p.w;
+
+      const reachableFromNeighbor = lvl.platforms.some((other) => {
+        if (other.id === p.id) return false;
+        const oTop = other.type === 'moving' ? Math.min(other.startY, other.endY) : other.y;
+        const oLeft = other.type === 'moving' ? Math.min(other.startX, other.endX) : other.x;
+        const oRight = (other.type === 'moving' ? Math.max(other.startX, other.endX) : other.x) + other.w;
+        const horizGap = Math.max(0, pLeft - oRight, oLeft - pRight);
+        const stepUp = oTop - pTop; // positive if p is higher than other
+        return horizGap <= maxGap && stepUp <= maxStepUp;
+      });
+      assert.ok(reachableFromNeighbor, `Level ${lvl.id} platform ${p.id} may be unreachable`);
+    });
+  });
+});
+
 console.log(`\nTest Summary: ${passed} passed, ${failed} failed.`);
 if (failed > 0) process.exit(1);
