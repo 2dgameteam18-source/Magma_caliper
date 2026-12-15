@@ -237,6 +237,134 @@
       ctx.restore();
     }
 
+    function drawInspectionLoupe(jawMm, actualMm) {
+      // Two circular loupes on the right side of the canvas:
+      // 1) Contact Zoom (20x)  2) Vernier Alignment Zoom (5x)
+      const cx1 = 835;
+      const cy1 = 92;
+      const r1 = 68;
+
+      // Loupe 1: Jaw-Component Edge Contact (20x scale: 1 mm = 220 px -> 0.05 mm = 11 px!)
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx1, cy1, r1, 0, Math.PI * 2);
+      ctx.fillStyle = '#090d12';
+      ctx.fill();
+      ctx.clip();
+
+      const zoomPxPerMm = 220;
+      const diffMm = jawMm - actualMm;
+      const centerEdgeX = cx1;
+      const jawEdgeX = centerEdgeX + diffMm * zoomPxPerMm;
+
+      // Component body on left
+      ctx.fillStyle = '#78909c';
+      ctx.fillRect(cx1 - r1, cy1 - 28, r1, 56);
+      ctx.strokeStyle = '#ffd54f';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(centerEdgeX, cy1 - 32);
+      ctx.lineTo(centerEdgeX, cy1 + 32);
+      ctx.stroke();
+
+      // Movable jaw face on right
+      const isFlush = Math.abs(diffMm) < 0.001;
+      const isOverlap = diffMm < -0.001;
+      ctx.fillStyle = isOverlap ? 'rgba(255, 77, 90, 0.72)' : 'rgba(176, 190, 197, 0.9)';
+      ctx.fillRect(jawEdgeX, cy1 - 44, r1 * 2, 88);
+      ctx.strokeStyle = isFlush ? '#2ee59d' : isOverlap ? '#ff4d5a' : '#4dd0e1';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(jawEdgeX, cy1 - 44);
+      ctx.lineTo(jawEdgeX, cy1 + 44);
+      ctx.stroke();
+
+      // Flush indicator text inside loupe
+      ctx.fillStyle = isFlush ? '#2ee59d' : isOverlap ? '#ff8a93' : '#b2ebf2';
+      ctx.font = 'bold 11px Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(isFlush ? 'FLUSH CONTACT' : isOverlap ? 'OVER-TIGHT!' : 'GAP: ' + diffMm.toFixed(2) + 'mm', cx1, cy1 + 52);
+      ctx.restore();
+
+      ctx.strokeStyle = Math.abs(diffMm) < 0.001 ? '#2ee59d' : '#ffab40';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx1, cy1, r1, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#b0bec5';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('20× JAW CONTACT', cx1, cy1 + r1 + 13);
+
+      // Loupe 2: Vernier Scale Alignment Zoom
+      const cx2 = 835;
+      const cy2 = 228;
+      const r2 = 58;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx2, cy2, r2, 0, Math.PI * 2);
+      ctx.fillStyle = '#111821';
+      ctx.fill();
+      ctx.clip();
+
+      const vZoom = 34; // px per mm inside vernier loupe
+      const alignedIdx = Math.round((jawMm * 20) % 20);
+      const centerMm = jawMm + alignedIdx * 0.95;
+
+      // Upper main scale ticks
+      ctx.strokeStyle = '#eceff1';
+      ctx.fillStyle = '#cfd8dc';
+      ctx.font = '10px Consolas, monospace';
+      ctx.textAlign = 'center';
+      const minMain = Math.floor(centerMm - 2);
+      const maxMain = Math.ceil(centerMm + 2);
+      for (let m = minMain; m <= maxMain; m++) {
+        if (m < 0 || m > MAX_MM) continue;
+        const tx = cx2 + (m - centerMm) * vZoom;
+        ctx.lineWidth = m % 5 === 0 ? 2 : 1.2;
+        ctx.beginPath();
+        ctx.moveTo(tx, cy2 - 26);
+        ctx.lineTo(tx, cy2 - 2);
+        ctx.stroke();
+        ctx.fillText(String(m), tx, cy2 - 30);
+      }
+
+      // Lower vernier scale ticks around aligned mark
+      for (let k = Math.max(0, alignedIdx - 2); k <= Math.min(20, alignedIdx + 2); k++) {
+        const posMm = jawMm + k * 0.95;
+        const tx = cx2 + (posMm - centerMm) * vZoom;
+        const isAligned = k === alignedIdx;
+        ctx.strokeStyle = isAligned ? '#2ee59d' : '#4dd0e1';
+        ctx.lineWidth = isAligned ? 2.5 : 1.2;
+        ctx.beginPath();
+        ctx.moveTo(tx, cy2 + 2);
+        ctx.lineTo(tx, cy2 + 24);
+        ctx.stroke();
+        ctx.fillStyle = isAligned ? '#2ee59d' : '#80deea';
+        ctx.fillText('.' + String(k * 5).padStart(2, '0'), tx, cy2 + 37);
+      }
+
+      ctx.strokeStyle = '#37474f';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx2 - r2, cy2);
+      ctx.lineTo(cx2 + r2, cy2);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.strokeStyle = '#4dd0e1';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(cx2, cy2, r2, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#80deea';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('VERNIER ALIGNMENT', cx2, cy2 + r2 + 13);
+    }
+
     function render() {
       if (!ctx) return;
       const W = canvas.width;
@@ -390,7 +518,12 @@
       ctx.textAlign = 'left';
       ctx.fillText('Drag the slider, scroll wheel, or press ↑ / ↓ to adjust jaws in exact 0.05 mm steps.', 26, H - 16);
 
+      // Draw Contact + Vernier Inspection Loupes
+      if (state.challenge) {
+        drawInspectionLoupe(jawMm, state.challenge.actualMm);
+      }
     }
+
     bindEvents();
 
     return {
