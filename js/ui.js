@@ -235,8 +235,140 @@
       els.stationFeedback.textContent = message;
     }
 
-    return { showScreen, showToast, updateSoundButtons, updateMainMenu, renderLevelSelect, updateHUD, updateStationUI, updateStationReading, setStationFeedback };
+    function renderStatBoxes(container, items) {
+      container.innerHTML = items
+        .map(function (item) {
+          return '<div class="stat-box"><span class="stat-label">' + item.label + '</span><span class="stat-val">' + item.value + '</span></div>';
+        })
+        .join('');
+    }
+
+    function showLevelComplete(stats) {
+      els.completeTitle.textContent = 'LEVEL ' + stats.levelId + ' CLEARED!';
+      renderStatBoxes(els.completeStats, [
+        { label: 'LEVEL SCORE', value: stats.score },
+        { label: 'TOKENS COLLECTED', value: stats.tokensCollected + ' / ' + stats.maxTokens },
+        { label: 'ACCURACY', value: stats.accuracy + '%' },
+        { label: 'CLEAR TIME', value: stats.timeSec.toFixed(1) + 's' }
+      ]);
+      els.btnNextLevel.classList.toggle('hidden', stats.levelId >= 10);
+      showScreen('LEVEL_COMPLETE');
+    }
+
+    function showGameOver(stats) {
+      els.gameoverReason.textContent = stats.reason || 'You lost all lives in the volcanic foundry.';
+      renderStatBoxes(els.gameoverStats, [
+        { label: 'LEVEL', value: stats.levelId + '. ' + stats.levelName },
+        { label: 'SCORE', value: stats.score },
+        { label: 'CHALLENGES', value: stats.doneChallenges + ' / ' + stats.totalChallenges },
+        { label: 'TOKENS', value: stats.tokensCollected + ' / ' + stats.maxTokens }
+      ]);
+      showScreen('GAME_OVER');
+    }
+
+    function showFinalVictory(summaries, storage, runStats) {
+      const totals = storage.getTotals();
+      const saveState = storage.getState();
+      const totalScore = Math.max(totals.totalScore, runStats.totalRunScore || 0);
+      const totalTokens = totals.totalTokens;
+      const totalTime = totals.totalTime > 0 ? totals.totalTime : (runStats.totalRunTime || 0);
+
+      renderStatBoxes(els.victoryStats, [
+        { label: 'TOTAL SCORE', value: totalScore },
+        { label: 'TOTAL TOKENS', value: totalTokens },
+        { label: 'LEVELS CLEARED', value: '10 / 10' },
+        { label: 'TOTAL TIME', value: totalTime.toFixed(1) + 's' }
+      ]);
+
+      els.victoryLevelsList.innerHTML = summaries
+        .map(function (lvl) {
+          const entry = saveState.completedLevels[lvl.id];
+          const scoreText = entry ? entry.bestScore + ' pts' : 'Cleared';
+          return (
+            '<div class="victory-level-chip">' +
+            '<strong>✔ L' + lvl.id + ': ' + lvl.name + '</strong>' +
+            '<span>' + scoreText + '</span>' +
+            '</div>'
+          );
+        })
+        .join('');
+
+      showScreen('FINAL_VICTORY');
+    }
+
+    function bindEvents() {
+      const bindClick = function (el, fn) {
+        if (!el) return;
+        el.addEventListener('click', function (e) {
+          blurButton(e);
+          fn();
+        });
+      };
+
+      bindClick(els.btnPlayGame, handlers.onPlayGame);
+      bindClick(els.btnContinue, handlers.onContinue);
+      bindClick(els.btnLevelSelect, handlers.onOpenLevelSelect);
+      bindClick(els.btnHowToPlay, handlers.onOpenHowToPlay);
+      bindClick(els.btnMenuSound, handlers.onToggleSound);
+      bindClick(els.btnHudSound, handlers.onToggleSound);
+      bindClick(els.btnPauseSound, handlers.onToggleSound);
+      bindClick(els.btnHudPause, handlers.onPause);
+
+      bindClick(els.btnHowtoBack, handlers.onBackToMenu);
+      bindClick(els.btnLevelsBack, handlers.onBackToMenu);
+      bindClick(els.btnResetProgress, handlers.onRequestReset);
+      bindClick(els.btnConfirmReset, handlers.onConfirmReset);
+      bindClick(els.btnCancelReset, handlers.onCancelReset);
+
+      bindClick(els.btnStationClose, handlers.onCloseStation);
+      bindClick(els.btnMeasure, handlers.onMeasure);
+      bindClick(els.btnSortAccept, function () { handlers.onSort('accept'); });
+      bindClick(els.btnSortReject, function () { handlers.onSort('reject'); });
+
+      document.querySelectorAll('.btn-step').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+          blurButton(e);
+          const delta = parseInt(btn.dataset.delta, 10) || 0;
+          handlers.onAdjustJaw(delta);
+        });
+      });
+
+      bindClick(els.btnResume, handlers.onResume);
+      bindClick(els.btnPauseRestart, handlers.onRestartLevel);
+      bindClick(els.btnPauseMenu, handlers.onBackToMenu);
+
+      bindClick(els.btnNextLevel, handlers.onNextLevel);
+      bindClick(els.btnCompleteReplay, handlers.onRestartLevel);
+      bindClick(els.btnCompleteMenu, handlers.onBackToMenu);
+
+      bindClick(els.btnGameoverRetry, handlers.onRestartLevel);
+      bindClick(els.btnGameoverMenu, handlers.onBackToMenu);
+
+      bindClick(els.btnVictoryAgain, handlers.onPlayAgain);
+      bindClick(els.btnVictoryMenu, handlers.onBackToMenu);
+    }
+
+    bindEvents();
+
+    return {
+      showScreen,
+      showToast,
+      updateSoundButtons,
+      updateMainMenu,
+      renderLevelSelect,
+      updateHUD,
+      updateStationUI,
+      updateStationReading,
+      setStationFeedback,
+      showLevelComplete,
+      showGameOver,
+      showFinalVictory,
+      setPauseLevelLabel: function (txt) {
+        if (els.pauseLevelLabel) els.pauseLevelLabel.textContent = txt;
+      }
+    };
   }
+
   const api = { createUIController };
 
   if (typeof module !== 'undefined' && module.exports) {
