@@ -137,7 +137,105 @@
         : '10 Volcanic Caverns • Precision 0.05 mm Vernier Mechanics';
     }
 
-    return { showScreen, showToast, updateSoundButtons, updateMainMenu };
+    // Builds all 10 cavern tiles, locking levels beyond unlockedLevel while keeping cleared levels replayable.
+    function renderLevelSelect(summaries, storage) {
+      const totals = storage.getTotals();
+      const saveState = storage.getState();
+      els.levelSelectSummary.textContent = totals.completedCount + '/10 Cleared • ' + totals.totalTokens + ' Tokens';
+      els.levelGrid.innerHTML = '';
+
+      summaries.forEach(function (lvl) {
+        const unlocked = storage.isLevelUnlocked(lvl.id);
+        const completed = saveState.completedLevels[lvl.id];
+
+        const btn = document.createElement('button');
+        btn.className = 'level-tile' + (unlocked ? '' : ' locked') + (completed ? ' completed' : '');
+        btn.disabled = !unlocked;
+        btn.dataset.levelId = String(lvl.id);
+
+        const statusBadge = completed ? '✔ CLEARED' : unlocked ? '▶ UNLOCKED' : '🔒 LOCKED';
+        const scoreLine = completed
+          ? 'Best: ' + completed.bestScore + ' pts • ' + completed.tokensCollected + '/' + lvl.tokenCount + ' tok'
+          : lvl.challengeCount + ' challenges • ' + lvl.tokenCount + ' tokens';
+
+        btn.innerHTML =
+          '<div class="level-num">LEVEL ' + lvl.id + ' • ' + statusBadge + '</div>' +
+          '<div class="level-tile-name">' + lvl.name + '</div>' +
+          '<div class="level-diff">' + lvl.difficulty + '</div>' +
+          '<div class="level-meta">' + scoreLine + '</div>';
+
+        btn.addEventListener('click', function (e) {
+          blurButton(e);
+          if (unlocked && handlers.onSelectLevel) {
+            handlers.onSelectLevel(lvl.id);
+          }
+        });
+        els.levelGrid.appendChild(btn);
+      });
+    }
+
+    function updateHUD(data) {
+      els.hudLevelName.textContent = data.levelId + '. ' + data.levelName;
+      let hearts = '';
+      for (let i = 0; i < data.maxLives; i++) {
+        hearts += i < data.lives ? '♥' : '♡';
+      }
+      els.hudLives.textContent = hearts;
+      els.hudScore.textContent = String(data.score);
+      els.hudTokens.textContent = data.tokensCollected + ' / ' + data.totalTokens;
+      els.hudObjectives.textContent = data.doneChallenges + ' / ' + data.totalChallenges + ' Challenges';
+      els.hudTarget.textContent = data.nextSpecText;
+      els.hudAccuracy.textContent = data.accuracy + '%';
+
+      if (data.gateOpen) {
+        els.hudStatus.textContent = 'PORTAL OPEN';
+        els.hudStatus.className = 'hud-value status-open';
+      } else {
+        els.hudStatus.textContent = 'GATE LOCKED';
+        els.hudStatus.className = 'hud-value status-locked';
+      }
+    }
+
+    function updateStationUI(info) {
+      els.stationName.textContent = info.stationName.toUpperCase();
+      els.stationProgressTitle.textContent = 'Component ' + info.indexDisplay + ' of ' + info.totalInStation;
+      els.specPartName.textContent = info.challenge.partName;
+      els.specTarget.textContent = info.challenge.targetMm.toFixed(2) + ' mm';
+      els.specTolerance.textContent = '±' + info.challenge.toleranceMm.toFixed(2) + ' mm';
+      const minMm = (info.challenge.targetMm - info.challenge.toleranceMm).toFixed(2);
+      const maxMm = (info.challenge.targetMm + info.challenge.toleranceMm).toFixed(2);
+      els.specRange.textContent = minMm + ' – ' + maxMm + ' mm';
+      els.specReading.textContent = info.readingMm.toFixed(2) + ' mm';
+
+      if (info.timeRemaining > 0) {
+        els.stationTimer.classList.remove('hidden');
+        els.stationTimer.textContent = 'TIME: ' + Math.ceil(info.timeRemaining) + 's';
+      } else {
+        els.stationTimer.classList.add('hidden');
+      }
+
+      if (info.challenge.maxAttempts > 0) {
+        els.stationAttempts.classList.remove('hidden');
+        els.stationAttempts.textContent = 'ATTEMPTS: ' + info.attemptsLeft + '/' + info.challenge.maxAttempts;
+      } else {
+        els.stationAttempts.classList.add('hidden');
+      }
+
+      els.btnMeasure.disabled = info.measured;
+      els.btnSortAccept.disabled = !info.measured;
+      els.btnSortReject.disabled = !info.measured;
+    }
+
+    function updateStationReading(mm) {
+      els.specReading.textContent = mm.toFixed(2) + ' mm';
+    }
+
+    function setStationFeedback(type, message) {
+      els.stationFeedback.className = 'station-feedback ' + (type || 'info');
+      els.stationFeedback.textContent = message;
+    }
+
+    return { showScreen, showToast, updateSoundButtons, updateMainMenu, renderLevelSelect, updateHUD, updateStationUI, updateStationReading, setStationFeedback };
   }
   const api = { createUIController };
 
