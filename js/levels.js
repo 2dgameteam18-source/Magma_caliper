@@ -378,6 +378,196 @@
         exitGate: { x: 2310, y: 334, w: 56, h: 86 }
       },
 
+      // ============================================================
+      // LEVEL 5: Wind Tunnels (Medium) — 5 challenges, periodic wind pushing tokens
+      // ============================================================
+      {
+        id: 5,
+        name: 'Wind Tunnels',
+        difficulty: 'Medium',
+        description: 'Catch lightweight tokens before periodic thermal gusts blow them off ledges!',
+        width: 2520,
+        height: 740,
+        theme: {
+          skyTop: '#0e1318',
+          skyBottom: '#1c242b',
+          basaltMain: '#353d47',
+          basaltTop: '#5b6978',
+          accentGlow: '#4dd0e1',
+          machinery: 'pipes'
+        },
+        spawn: { x: 65, y: 500 },
+        wind: { enabled: true, period: 6.2, duration: 2.8, strength: 180, alternate: true, dir: 1 },
+        platforms: [
+          { id: 'l5_p1', x: 0, y: 560, w: 320, h: 180, type: 'basalt' },
+          { id: 'l5_p2', x: 390, y: 500, w: 280, h: 240, type: 'basalt' },
+          { id: 'l5_m1', x: 740, y: 470, startX: 740, startY: 470, endX: 900, endY: 470, w: 110, h: 24, speed: 1.5, phase: 0, type: 'moving' },
+          { id: 'l5_p3', x: 1080, y: 440, w: 300, h: 300, type: 'steel' },
+          { id: 'l5_p4', x: 1450, y: 380, w: 240, h: 360, type: 'basalt' },
+          { id: 'l5_m2', x: 1760, y: 400, startX: 1760, startY: 440, endX: 1920, endY: 340, w: 110, h: 24, speed: 1.55, phase: 1.1, type: 'moving' },
+          { id: 'l5_p5', x: 2090, y: 360, w: 430, h: 380, type: 'basalt' }
+        ],
+        lavaZones: [
+          { x: 320, y: 670, w: 70, h: 70 },
+          { x: 670, y: 670, w: 410, h: 70 },
+          { x: 1380, y: 670, w: 70, h: 70 },
+          { x: 1690, y: 670, w: 400, h: 70 }
+        ],
+        vents: [],
+        checkpoints: [
+          { id: 'l5_cp1', x: 1120, y: 384, w: 32, h: 56, activated: false }
+        ],
+        stations: [
+          {
+            id: 'l5_s1',
+            name: 'Draft Gauge Bench',
+            x: 500,
+            y: 436,
+            w: 58,
+            h: 64,
+            challenges: [
+              ch('Vane Pivot Pin', 'pin', 9.75, 9.80, 0.10),
+              ch('Damaged Rotor', 'gear', 15.30, 15.00, 0.10)
+            ]
+          },
+          {
+            id: 'l5_s2',
+            name: 'Turbine Bench',
+            x: 1220,
+            y: 376,
+            w: 58,
+            h: 64,
+            challenges: [
+              ch('Intake Sleeve', 'bushing', 22.10, 22.00, 0.10),
+              ch('Excess Flange', 'flange', 27.45, 27.15, 0.10)
+            ]
+          },
+          {
+            id: 'l5_s3',
+            name: 'Exhaust Lock Bench',
+            x: 2170,
+            y: 296,
+            w: 58,
+            h: 64,
+            challenges: [
+              ch('Seal Ring', 'collar', 18.60, 18.65, 0.10)
+            ]
+          }
+        ],
+        tokens: [
+          tok(200, 526, true),
+          tok(460, 466, true),
+          tok(590, 466, true),
+          tok(840, 420, false),
+          tok(1160, 406, true),
+          tok(1310, 406, true),
+          tok(1520, 346, true),
+          tok(1610, 346, true),
+          tok(1870, 330, false),
+          tok(2270, 326, true)
+        ],
+        exitGate: { x: 2410, y: 274, w: 56, h: 86 }
+      },
+
+      // ============================================================
+      // LEVEL 6: Crusted Vents (Medium) — 5 challenges, periodic vents
+      // ============================================================
+      {
+        id: 6,
+        name: 'Crusted Vents',
+        difficulty: 'Medium',
+        description: 'Read thermal eruption warnings across basalt vents while finishing 5 calibrations.',
+        width: 2560,
+        height: 760,
+        theme: {
+          skyTop: '#160b0d',
+          skyBottom: '#331510',
+          basaltMain: '#382a2c',
+          basaltTop: '#5e4347',
+          accentGlow: '#ff6d00',
+          machinery: 'torches'
+        },
+        spawn: { x: 65, y: 540 },
+        wind: { enabled: false },
+        platforms: [
+          { id: 'l6_p1', x: 0, y: 600, w: 340, h: 160, type: 'basalt' },
+          { id: 'l6_p2', x: 420, y: 530, w: 290, h: 230, type: 'basalt' },
+          { id: 'l6_p3', x: 780, y: 460, w: 280, h: 300, type: 'basalt' },
+          { id: 'l6_p4', x: 1130, y: 530, w: 300, h: 230, type: 'basalt' },
+          { id: 'l6_m1', x: 1490, y: 490, startX: 1490, startY: 510, endX: 1640, endY: 420, w: 110, h: 24, speed: 1.5, phase: 0.3, type: 'moving' },
+          { id: 'l6_p5', x: 1810, y: 430, w: 310, h: 330, type: 'basalt' },
+          { id: 'l6_p6', x: 2190, y: 370, w: 370, h: 390, type: 'basalt' },
+          // High vantage shelf
+          { id: 'l6_p7', x: 1180, y: 370, w: 180, h: 22, type: 'steel' }
+        ],
+        lavaZones: [
+          { x: 340, y: 690, w: 80, h: 70 },
+          { x: 710, y: 690, w: 70, h: 70 },
+          { x: 1060, y: 690, w: 70, h: 70 },
+          { x: 1430, y: 690, w: 380, h: 70 },
+          { x: 2120, y: 690, w: 70, h: 70 }
+        ],
+        vents: [
+          { id: 'v6_1', x: 525, y: 510, w: 36, h: 20, dir: 'up', cycleDuration: 4.4, warnDuration: 1.2, activeDuration: 1.4, phaseOffset: 0.0, flameLength: 120 },
+          { id: 'v6_2', x: 900, y: 440, w: 36, h: 20, dir: 'up', cycleDuration: 4.2, warnDuration: 1.1, activeDuration: 1.3, phaseOffset: 1.5, flameLength: 125 },
+          { id: 'v6_3', x: 1265, y: 510, w: 36, h: 20, dir: 'up', cycleDuration: 4.6, warnDuration: 1.2, activeDuration: 1.5, phaseOffset: 0.8, flameLength: 120 },
+          { id: 'v6_4', x: 1945, y: 410, w: 36, h: 20, dir: 'up', cycleDuration: 4.0, warnDuration: 1.0, activeDuration: 1.3, phaseOffset: 2.1, flameLength: 130 }
+        ],
+        checkpoints: [
+          { id: 'l6_cp1', x: 1155, y: 474, w: 32, h: 56, activated: false }
+        ],
+        stations: [
+          {
+            id: 'l6_s1',
+            name: 'Crust Sensor Bench',
+            x: 615,
+            y: 466,
+            w: 58,
+            h: 64,
+            challenges: [
+              ch('Vent Valve Stem', 'pin', 13.25, 13.30, 0.10),
+              ch('Cracked Gasket', 'collar', 16.95, 16.60, 0.10)
+            ]
+          },
+          {
+            id: 'l6_s2',
+            name: 'Thermal Manifold',
+            x: 1350,
+            y: 466,
+            w: 58,
+            h: 64,
+            challenges: [
+              ch('Pressure Bushing', 'bushing', 25.00, 25.05, 0.10),
+              ch('Nozzle Flange', 'flange', 28.40, 28.00, 0.10)
+            ]
+          },
+          {
+            id: 'l6_s3',
+            name: 'Core Valve Bench',
+            x: 2235,
+            y: 306,
+            w: 58,
+            h: 64,
+            challenges: [
+              ch('Relief Pin', 'pin', 19.85, 19.80, 0.10)
+            ]
+          }
+        ],
+        tokens: [
+          tok(220, 566, false),
+          tok(460, 496, false),
+          tok(540, 395, false),
+          tok(825, 426, false),
+          tok(990, 426, false),
+          tok(1230, 336, false),
+          tok(1310, 336, false),
+          tok(1585, 390, false),
+          tok(1870, 396, false),
+          tok(2340, 336, false)
+        ],
+        exitGate: { x: 2450, y: 284, w: 56, h: 86 }
+      },
+
     ];
   }
   const api = { buildLevelsData };
