@@ -84,7 +84,71 @@
       } catch (_err) {}
     }
 
-    return { isEnabled: function () { return enabled; }, playTone, playNoiseBurst };
+    // Generates a looping brown-noise volcanic rumble passed through a 180 Hz low-pass filter.
+    function startAmbience() {
+      if (!enabled || ambienceRunning) return;
+      const ac = ensureContext();
+      if (!ac || !masterGain) return;
+      try {
+        const seconds = 2;
+        const sampleCount = ac.sampleRate * seconds;
+        const buffer = ac.createBuffer(1, sampleCount, ac.sampleRate);
+        const data = buffer.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < sampleCount; i++) {
+          const white = Math.random() * 2 - 1;
+          lastOut = (lastOut + 0.03 * white) / 1.03;
+          data[i] = lastOut * 2.5;
+        }
+        const src = ac.createBufferSource();
+        src.buffer = buffer;
+        src.loop = true;
+
+        const filter = ac.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 180;
+
+        const gain = ac.createGain();
+        gain.gain.value = 0.14;
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+        src.start();
+
+        ambienceNode = src;
+        ambienceGain = gain;
+        ambienceRunning = true;
+      } catch (_err) {}
+    }
+
+    function stopAmbience() {
+      if (!ambienceRunning) return;
+      try {
+        if (ambienceNode) ambienceNode.stop();
+      } catch (_err) {}
+      ambienceNode = null;
+      ambienceGain = null;
+      ambienceRunning = false;
+    }
+
+    function setEnabled(nextEnabled) {
+      enabled = Boolean(nextEnabled);
+      if (masterGain && ctx) {
+        masterGain.gain.setValueAtTime(enabled ? 0.35 : 0, ctx.currentTime);
+      }
+      if (!enabled) {
+        stopAmbience();
+      } else {
+        startAmbience();
+      }
+    }
+
+    function isEnabled() {
+      return enabled;
+    }
+
+    return { isEnabled, setEnabled, startAmbience, stopAmbience };
   }
   const api = { createAudioManager };
 
