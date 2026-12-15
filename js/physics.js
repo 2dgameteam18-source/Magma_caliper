@@ -193,7 +193,89 @@
     return false;
   }
 
-  const api = { GRAVITY, MAX_FALL_SPEED, rectsOverlap, isPlatformSolid, updatePlatforms, resolvePlayerCollisions, getVentState, getVentPlumeRect, getWindState, checkLavaCollision };
+  function updateTokens(tokens, platforms, lavaZones, windState, player, dt, worldWidth, worldHeight) {
+    for (let i = 0; i < tokens.length; i++) {
+      const tok = tokens[i];
+      if (tok.collected) continue;
+
+      if (tok.respawnTimer > 0) {
+        tok.respawnTimer -= dt;
+        if (tok.respawnTimer <= 0) {
+          tok.x = tok.spawnX;
+          tok.y = tok.spawnY;
+          tok.vx = 0;
+          tok.vy = 0;
+          tok.falling = false;
+        }
+        continue;
+      }
+
+      if (tok.lightweight && windState.active) {
+        const distToPlayer = Math.abs((tok.x + tok.r) - (player.x + player.w * 0.5));
+        if (distToPlayer < 460 || tok.alwaysBlow) {
+          tok.vx += (windState.forceX * 0.55) * dt;
+        }
+      }
+
+      // Horizontal friction & move
+      tok.vx *= Math.pow(0.25, dt);
+      tok.x += tok.vx * dt;
+      tok.x = Math.max(12, Math.min(worldWidth - tok.r * 2 - 12, tok.x));
+
+      // Check if still supported by any solid platform underneath
+      if (tok.lightweight) {
+        const footProbe = { x: tok.x + tok.r - 4, y: tok.y + tok.r * 2 + 2, w: 8, h: 6 };
+        let supported = false;
+        for (let pIdx = 0; pIdx < platforms.length; pIdx++) {
+          const p = platforms[pIdx];
+          if (!isPlatformSolid(p)) continue;
+          if (rectsOverlap(footProbe, p)) {
+            supported = true;
+            tok.y = p.y - tok.r * 2 - 4;
+            tok.vy = 0;
+            tok.falling = false;
+            break;
+          }
+        }
+        if (!supported) {
+          tok.falling = true;
+          tok.vy = Math.min(480, tok.vy + GRAVITY * 0.65 * dt);
+          tok.y += tok.vy * dt;
+          // Land on lower platform if encountered
+          const box = { x: tok.x, y: tok.y, w: tok.r * 2, h: tok.r * 2 };
+          for (let pIdx = 0; pIdx < platforms.length; pIdx++) {
+            const p = platforms[pIdx];
+            if (!isPlatformSolid(p)) continue;
+            if (tok.vy > 0 && rectsOverlap(box, p)) {
+              tok.y = p.y - tok.r * 2 - 4;
+              tok.vy = 0;
+              tok.falling = false;
+              break;
+            }
+          }
+          // If blown into lava, respawn at original perch after 5s so 100% remains possible
+          if (checkLavaCollision({ x: tok.x, y: tok.y, w: tok.r * 2, h: tok.r * 2 }, lavaZones, worldHeight)) {
+            tok.respawnTimer = 5.0;
+          }
+        }
+      }
+    }
+  }
+
+  const api = {
+    GRAVITY,
+    MAX_FALL_SPEED,
+    rectsOverlap,
+    isPlatformSolid,
+    updatePlatforms,
+    resolvePlayerCollisions,
+    getVentState,
+    getVentPlumeRect,
+    getWindState,
+    checkLavaCollision,
+    updateTokens
+  };
+
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   }
