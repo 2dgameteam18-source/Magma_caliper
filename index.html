@@ -152,6 +152,128 @@
         </div>
       </section>
 
+      <!-- MEASUREMENT STATION OVERLAY -->
+      <section id="screen-station" class="overlay-screen station-overlay hidden">
+        <div class="station-panel">
+          <div class="station-header">
+            <div>
+              <span class="station-tag" id="station-name">CALIPER STATION</span>
+              <h2 id="station-progress-title">Component 1 of 2</h2>
+            </div>
+            <div class="station-meta">
+              <span id="station-timer" class="meta-pill timer-pill hidden">TIME: 45s</span>
+              <span id="station-attempts" class="meta-pill attempts-pill hidden">ATTEMPTS: 3</span>
+              <button id="btn-station-close" class="btn btn-small btn-secondary">EXIT (ESC)</button>
+            </div>
+          </div>
+
+          <div class="station-spec-bar">
+            <div class="spec-item">
+              <span class="spec-label">COMPONENT</span>
+              <span id="spec-part-name" class="spec-val">Basalt Valve Pin</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">TARGET</span>
+              <span id="spec-target" class="spec-val highlight-amber">12.50 mm</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">TOLERANCE</span>
+              <span id="spec-tolerance" class="spec-val">±0.10 mm</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">ACCEPTED RANGE</span>
+              <span id="spec-range" class="spec-val highlight-green">12.40 – 12.60 mm</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-label">LIVE READING</span>
+              <span id="spec-reading" class="spec-val digital-readout">0.00 mm</span>
+            </div>
+          </div>
+
+          <!-- Interactive 2D Vernier Caliper Canvas -->
+          <div class="caliper-canvas-wrap">
+            <canvas id="caliper-canvas" width="960" height="300"></canvas>
+          </div>
+
+          <div id="station-feedback" class="station-feedback info">
+            Slide the movable jaw onto the component's right edge (↑/↓ or drag), then click MEASURE.
+          </div>
+
+          <div class="station-controls">
+            <div class="jaw-buttons">
+              <span class="ctrl-label">JAW ADJUST:</span>
+              <button id="btn-jaw-minus-coarse" class="btn btn-step" data-delta="-10">-0.50</button>
+              <button id="btn-jaw-minus-fine" class="btn btn-step" data-delta="-1">-0.05</button>
+              <button id="btn-jaw-plus-fine" class="btn btn-step" data-delta="1">+0.05</button>
+              <button id="btn-jaw-plus-coarse" class="btn btn-step" data-delta="10">+0.50</button>
+            </div>
+
+            <div class="action-buttons">
+              <button id="btn-measure" class="btn btn-primary">MEASURE</button>
+              <button id="btn-sort-accept" class="btn btn-accept" disabled>✔ ACCEPTED BIN</button>
+              <button id="btn-sort-reject" class="btn btn-reject" disabled>✖ REJECTED BIN</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAUSE OVERLAY -->
+      <section id="screen-pause" class="overlay-screen hidden">
+        <div class="menu-card compact-card">
+          <h2>GAME PAUSED</h2>
+          <p id="pause-level-label" class="modal-copy"></p>
+          <div class="menu-buttons">
+            <button id="btn-resume" class="btn btn-primary">RESUME</button>
+            <button id="btn-pause-restart" class="btn btn-secondary">RESTART LEVEL</button>
+            <button id="btn-pause-sound" class="btn btn-secondary">SOUND: ON</button>
+            <button id="btn-pause-menu" class="btn btn-danger">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEVEL COMPLETE OVERLAY -->
+      <section id="screen-level-complete" class="overlay-screen hidden">
+        <div class="menu-card compact-card">
+          <div class="volcanic-emblem">PORTAL UNLOCKED &amp; CLEARED</div>
+          <h2 id="complete-title">LEVEL COMPLETE!</h2>
+          <div class="stats-grid" id="complete-stats"></div>
+          <div class="menu-buttons">
+            <button id="btn-next-level" class="btn btn-primary">NEXT LEVEL</button>
+            <button id="btn-complete-replay" class="btn btn-secondary">REPLAY LEVEL</button>
+            <button id="btn-complete-menu" class="btn btn-secondary">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- GAME OVER OVERLAY -->
+      <section id="screen-game-over" class="overlay-screen hidden">
+        <div class="menu-card compact-card danger-card">
+          <h2>EXPEDITION FAILED</h2>
+          <p id="gameover-reason" class="modal-copy">The volcanic depths claimed your last life.</p>
+          <div class="stats-grid" id="gameover-stats"></div>
+          <div class="menu-buttons">
+            <button id="btn-gameover-retry" class="btn btn-primary">RESTART LEVEL</button>
+            <button id="btn-gameover-menu" class="btn btn-secondary">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- FINAL VICTORY OVERLAY -->
+      <section id="screen-victory" class="overlay-screen hidden">
+        <div class="menu-card wide-card victory-card">
+          <div class="volcanic-emblem">★ ALL 10 CAVERNS CONQUERED ★</div>
+          <h2 class="victory-headline">CONGRATULATIONS! YOU ESCAPED THE MAGMA CAVE!</h2>
+          <div class="stats-grid victory-stats" id="victory-stats"></div>
+          <div class="victory-levels-wrap">
+            <h3>COMPLETED LEVELS SUMMARY</h3>
+            <div id="victory-levels-list" class="victory-levels-list"></div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-victory-again" class="btn btn-primary">PLAY AGAIN</button>
+            <button id="btn-victory-menu" class="btn btn-secondary">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
     </div>
   </div>
 
