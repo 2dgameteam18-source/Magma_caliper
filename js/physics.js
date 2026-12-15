@@ -128,7 +128,72 @@
     return { justLanded: !prevOnGround && player.onGround };
   }
 
-  const api = { GRAVITY, MAX_FALL_SPEED, rectsOverlap, isPlatformSolid, updatePlatforms, resolvePlayerCollisions };
+  function getVentState(vent, elapsedTime) {
+    const cycle = vent.cycleDuration || 4.5;
+    const warn = vent.warnDuration || 1.1;
+    const active = vent.activeDuration || 1.4;
+    const idle = Math.max(0.4, cycle - warn - active);
+    const t = ((elapsedTime + (vent.phaseOffset || 0)) % cycle + cycle) % cycle;
+
+    if (t < idle) {
+      return { state: 'idle', progress: t / idle };
+    }
+    if (t < idle + warn) {
+      return { state: 'warning', progress: (t - idle) / warn };
+    }
+    return { state: 'active', progress: (t - idle - warn) / active };
+  }
+
+  function getVentPlumeRect(vent) {
+    const len = vent.flameLength || 110;
+    const dir = vent.dir || 'up';
+    if (dir === 'up') {
+      return { x: vent.x + 4, y: vent.y - len, w: Math.max(12, vent.w - 8), h: len };
+    }
+    if (dir === 'left') {
+      return { x: vent.x - len, y: vent.y + 4, w: len, h: Math.max(12, vent.h - 8) };
+    }
+    if (dir === 'right') {
+      return { x: vent.x + vent.w, y: vent.y + 4, w: len, h: Math.max(12, vent.h - 8) };
+    }
+    return { x: vent.x + 4, y: vent.y + vent.h, w: Math.max(12, vent.w - 8), h: len };
+  }
+
+  function getWindState(windConfig, elapsedTime) {
+    if (!windConfig || !windConfig.enabled) {
+      return { active: false, forceX: 0, dir: 1, intensity: 0 };
+    }
+    const period = windConfig.period || 7.0;
+    const duration = windConfig.duration || 2.8;
+    const phase = ((elapsedTime % period) + period) % period;
+    const active = phase < duration;
+    if (!active) {
+      return { active: false, forceX: 0, dir: windConfig.dir || 1, intensity: 0 };
+    }
+    const cycleIndex = Math.floor(elapsedTime / period);
+    const dir = windConfig.alternate ? (cycleIndex % 2 === 0 ? 1 : -1) : (windConfig.dir || 1);
+    const ramp = Math.sin((phase / duration) * Math.PI);
+    const force = (windConfig.strength || 165) * dir * Math.max(0.35, ramp);
+    return { active: true, forceX: force, dir: dir, intensity: ramp };
+  }
+
+  function checkLavaCollision(entity, lavaZones, worldHeight) {
+    if (entity.y + entity.h > worldHeight + 36) return true;
+    const hitbox = {
+      x: entity.x + 4,
+      y: entity.y + 6,
+      w: Math.max(4, entity.w - 8),
+      h: Math.max(4, entity.h - 8)
+    };
+    for (let i = 0; i < lavaZones.length; i++) {
+      if (rectsOverlap(hitbox, lavaZones[i])) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  const api = { GRAVITY, MAX_FALL_SPEED, rectsOverlap, isPlatformSolid, updatePlatforms, resolvePlayerCollisions, getVentState, getVentPlumeRect, getWindState, checkLavaCollision };
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = api;
   }
