@@ -59,6 +59,99 @@
       <!-- Floating Prompt Toast -->
       <div id="toast-banner" class="toast-banner hidden"></div>
 
+      <!-- MAIN MENU OVERLAY -->
+      <section id="screen-main-menu" class="overlay-screen">
+        <div class="menu-card main-menu-card">
+          <div class="volcanic-emblem">⚙ MAGMA INDUSTRIAL ARCHIVE ⚙</div>
+          <h1 class="game-title">MAGMA CALIPER</h1>
+          <p class="game-subtitle">Measure. Sort. Survive the Volcanic Foundry.</p>
+          <div class="menu-buttons">
+            <button id="btn-play-game" class="btn btn-primary">PLAY GAME</button>
+            <button id="btn-continue" class="btn btn-accent hidden">CONTINUE</button>
+            <button id="btn-level-select" class="btn btn-secondary">LEVEL SELECTION</button>
+            <button id="btn-how-to-play" class="btn btn-secondary">HOW TO PLAY</button>
+            <button id="btn-menu-sound" class="btn btn-secondary">SOUND: ON</button>
+          </div>
+          <div class="menu-footer-stats" id="menu-footer-stats"></div>
+        </div>
+      </section>
+
+      <!-- HOW TO PLAY OVERLAY -->
+      <section id="screen-how-to-play" class="overlay-screen hidden">
+        <div class="menu-card wide-card">
+          <h2>HOW TO PLAY</h2>
+          <div class="howto-grid">
+            <div class="howto-box">
+              <h3>🏃 Controls</h3>
+              <ul>
+                <li><strong>A / D</strong> or <strong>← / →</strong> : Move Explorer</li>
+                <li><strong>SPACE</strong> : Jump (hold slightly for higher arc)</li>
+                <li><strong>E</strong> : Open Caliper Station when near</li>
+                <li><strong>↑ / ↓</strong> or <strong>Mouse Drag</strong> : Slide Vernier Jaw (0.05 mm)</li>
+                <li><strong>ESC</strong> : Pause / Exit Station</li>
+              </ul>
+            </div>
+            <div class="howto-box">
+              <h3>📏 Vernier Caliper & Sorting</h3>
+              <ul>
+                <li>Read the <strong>Target Spec</strong> &amp; <strong>Tolerance</strong> (e.g. 12.50 ± 0.10 mm).</li>
+                <li>Adjust jaws until flush against the metal part edge in the <strong>20× Loupe</strong>.</li>
+                <li>Click <strong>MEASURE</strong> to lock in your reading.</li>
+                <li>Compare reading to accepted range and sort into <strong>ACCEPTED</strong> or <strong>REJECTED</strong> bins.</li>
+              </ul>
+            </div>
+            <div class="howto-box">
+              <h3>🌋 Cave Hazards</h3>
+              <ul>
+                <li><strong>Flowing Lava</strong> : Instant burn &amp; respawn (-1 Life, -50 pts).</li>
+                <li><strong>Basalt Vents</strong> : Rumble amber before erupting. Wait for cooldown!</li>
+                <li><strong>Wind Gusts</strong> : Push lightweight tokens toward ledges—grab them fast!</li>
+                <li><strong>Moving &amp; Crusted Ledges</strong> : Ride lifts; crusted basalt cracks quickly.</li>
+              </ul>
+            </div>
+            <div class="howto-box">
+              <h3>🏆 Progression &amp; Scoring</h3>
+              <ul>
+                <li>Complete all measurement challenges at stations to unlock the <strong>Exit Portal</strong>.</li>
+                <li>Collect glowing tokens for bonus points (+50 pts).</li>
+                <li>Finish all <strong>10 Levels</strong> without losing lives for +250 perfection bonus.</li>
+                <li>Progress auto-saves locally in your browser.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-howto-back" class="btn btn-primary">BACK TO MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEVEL SELECTION OVERLAY -->
+      <section id="screen-level-select" class="overlay-screen hidden">
+        <div class="menu-card wide-card">
+          <div class="screen-header">
+            <h2>LEVEL SELECTION (10 CAVERNS)</h2>
+            <span id="level-select-summary" class="summary-pill"></span>
+          </div>
+          <div id="level-grid" class="level-grid"></div>
+          <div class="modal-actions split-actions">
+            <button id="btn-reset-progress" class="btn btn-danger">RESET PROGRESS</button>
+            <button id="btn-levels-back" class="btn btn-primary">BACK TO MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESET CONFIRMATION MODAL -->
+      <section id="screen-reset-confirm" class="overlay-screen hidden">
+        <div class="menu-card compact-card">
+          <h2>RESET ALL PROGRESS?</h2>
+          <p class="modal-copy">This will permanently clear all unlocked levels, best scores, and collected tokens.</p>
+          <div class="modal-actions">
+            <button id="btn-confirm-reset" class="btn btn-danger">CONFIRM RESET</button>
+            <button id="btn-cancel-reset" class="btn btn-secondary">CANCEL</button>
+          </div>
+        </div>
+      </section>
+
     </div>
   </div>
 
