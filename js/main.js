@@ -481,6 +481,168 @@
       }
     }
 
+    function updatePlaying(dt) {
+      levelTime += dt;
+      Physics.updatePlatforms(currentLevel.platforms, dt, levelTime);
+      const windState = Physics.getWindState(currentLevel.wind, levelTime);
+
+      if (windState.active && levelTime - lastWindAudio > 3.2) {
+        lastWindAudio = levelTime;
+        audio.playWind();
+      }
+
+      // Spawn wind streaks
+      if (windState.active && windParticles.length < 36) {
+        windParticles.push({
+          x: camX + (windState.dir > 0 ? -20 : canvas.width + 20),
+          y: camY + Math.random() * canvas.height,
+          len: 28 + Math.random() * 44,
+          spd: (460 + Math.random() * 240) * windState.dir,
+          life: 1.5
+        });
+      }
+
+      const moveEvents = PlayerMod.updatePlayer(player, input, currentLevel, windState, dt);
+      input.jumpPressed = false;
+      if (moveEvents.jumped) {
+        audio.playJump();
+        spawnParticles(player.x + player.w * 0.5, player.y + player.h, '#bcaaa4', 6, 0.7);
+      }
+      if (moveEvents.landed) {
+        audio.playLand();
+        spawnParticles(player.x + player.w * 0.5, player.y + player.h, '#8d6e63', 5, 0.5);
+      }
+
+      // Update lightweight tokens with wind + gravity
+      Physics.updateTokens(
+        currentLevel.tokens,
+        currentLevel.platforms,
+        currentLevel.lavaZones,
+        windState,
+        player,
+        dt,
+        currentLevel.width,
+        currentLevel.height
+      );
+
+      // Collect tokens
+      for (let i = 0; i < currentLevel.tokens.length; i++) {
+        const tok = currentLevel.tokens[i];
+        if (tok.collected || tok.respawnTimer > 0) continue;
+        const tokBox = { x: tok.x, y: tok.y, w: tok.r * 2, h: tok.r * 2 };
+        if (Physics.rectsOverlap(player, tokBox)) {
+          tok.collected = true;
+          score += 50;
+          audio.playToken();
+          spawnParticles(tok.x + tok.r, tok.y + tok.r, '#ffd54f', 12, 0.9);
+          syncHUD();
+        }
+      }
+
+      // Activate checkpoints
+      for (let i = 0; i < currentLevel.checkpoints.length; i++) {
+        const cp = currentLevel.checkpoints[i];
+        if (!cp.activated && Physics.rectsOverlap(player, cp)) {
+          cp.activated = true;
+          player.checkpointX = cp.x;
+          player.checkpointY = cp.y + cp.h - player.h - 2;
+          audio.playCheckpoint();
+          spawnParticles(cp.x + cp.w * 0.5, cp.y + 14, '#2ee59d', 14, 1.0);
+          ui.showToast('Checkpoint Activated!', 1800);
+        }
+      }
+
+      // Check Lava Collision
+      if (Physics.checkLavaCollision(player, currentLevel.lavaZones, currentLevel.height)) {
+        audio.playLavaHit();
+        applyDamage('Fell into molten lava!', true);
+        return;
+      }
+
+      // Check Basalt Vents
+      for (let i = 0; i < currentLevel.vents.length; i++) {
+        const v = currentLevel.vents[i];
+        const vs = Physics.getVentState(v, levelTime);
+        if (vs.state === 'warning' && !v._warned) {
+          v._warned = true;
+          audio.playVentWarn();
+        } else if (vs.state === 'active') {
+          v._warned = false;
+          if (!v._erupted) {
+            v._erupted = true;
+            audio.playVentErupt();
+          }
+          if (player.invulnTimer <= 0) {
+            const plume = Physics.getVentPlumeRect(v);
+            if (Physics.rectsOverlap(player, plume)) {
+              player.vy = -340;
+              audio.playLavaHit();
+              applyDamage('Scorched by erupting basalt vent!', false);
+              if (gameState === STATES.GAME_OVER) return;
+            }
+          }
+        } else {
+          v._warned = false;
+          v._erupted = false;
+        }
+      }
+
+      // Check Exit Gate
+      const prog = getChallengeProgress();
+      if (prog.done === prog.total && Physics.rectsOverlap(player, currentLevel.exitGate)) {
+        completeCurrentLevel();
+        return;
+      }
+
+      // Smooth Camera Follow
+      const targetCamX = Math.max(0, Math.min(currentLevel.width - canvas.width, player.x + player.w * 0.5 - canvas.width * 0.42));
+      const targetCamY = Math.max(0, Math.min(currentLevel.height - canvas.height, player.y + player.h * 0.5 - canvas.height * 0.55));
+      camX += (targetCamX - camX) * Math.min(1, dt * 8);
+      camY += (targetCamY - camY) * Math.min(1, dt * 8);
+    }
+
+    function updateStationTimer(dt) {
+      if (!activeStation || stationTimeRemaining <= 0) return;
+      stationTimeRemaining -= dt;
+      if (stationTimeRemaining <= 0) {
+        const ch = activeStation.challenges[stationChallengeIndex];
+        stationTimeRemaining = ch.timeLimitSec;
+        score = Math.max(0, score - 40);
+        audio.playIncorrectMeasurement();
+        ui.setStationFeedback('error', 'TIMED OBJECTIVE MISSED! Timer reset (-40 pts).');
+        syncHUD();
+      }
+      refreshStationPanel();
+    }
+
+    function updateParticles(dt) {
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 320 * dt;
+        p.life -= dt;
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      for (let i = windParticles.length - 1; i >= 0; i--) {
+        const wp = windParticles[i];
+        wp.x += wp.spd * dt;
+        wp.life -= dt;
+        if (wp.life <= 0) windParticles.splice(i, 1);
+      }
+
+      for (let i = 0; i < bgEmbers.length; i++) {
+        const e = bgEmbers[i];
+        e.x += e.vx * dt;
+        e.y += e.vy * dt;
+        if (e.y < -10) {
+          e.y = 730;
+          e.x = Math.random() * 1280;
+        }
+      }
+    }
+
   }
   if (typeof document !== 'undefined') {
     document.addEventListener('DOMContentLoaded', boot);
