@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAGMA CALIPER — 2D Volcanic Measurement Adventure</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <div id="viewport-frame">
+      <!-- Primary 2D Game Canvas -->
+      <canvas id="game-canvas" width="1280" height="720" aria-label="Magma Caliper Game Canvas"></canvas>
+
+      <!-- Top Gameplay HUD (Visible in PLAYING & MEASUREMENT_STATION) -->
+      <header id="hud" class="hud hidden" aria-live="polite">
+        <div class="hud-left">
+          <div class="hud-badge level-badge">
+            <span class="hud-label">LEVEL</span>
+            <span id="hud-level-name" class="hud-value">1. Volcanic Entrance</span>
+          </div>
+          <div class="hud-badge">
+            <span class="hud-label">LIVES</span>
+            <span id="hud-lives" class="hud-value hearts">♥♥♥</span>
+          </div>
+          <div class="hud-badge">
+            <span class="hud-label">SCORE</span>
+            <span id="hud-score" class="hud-value">0</span>
+          </div>
+          <div class="hud-badge">
+            <span class="hud-label">TOKENS</span>
+            <span id="hud-tokens" class="hud-value">0 / 0</span>
+          </div>
+        </div>
+        <div class="hud-center">
+          <div class="hud-badge target-badge">
+            <span class="hud-label">OBJECTIVE</span>
+            <span id="hud-objectives" class="hud-value">0 / 3 Challenges</span>
+          </div>
+          <div class="hud-badge">
+            <span class="hud-label">NEXT SPEC</span>
+            <span id="hud-target" class="hud-value">Explore Cave</span>
+          </div>
+        </div>
+        <div class="hud-right">
+          <div class="hud-badge">
+            <span class="hud-label">ACCURACY</span>
+            <span id="hud-accuracy" class="hud-value">100%</span>
+          </div>
+          <div class="hud-badge">
+            <span class="hud-label">STATUS</span>
+            <span id="hud-status" class="hud-value status-locked">GATE LOCKED</span>
+          </div>
+          <button id="btn-hud-sound" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+          <button id="btn-hud-pause" class="icon-btn" title="Pause (ESC)" aria-label="Pause Game">⏸</button>
+        </div>
+      </header>
+
+      <!-- Floating Prompt Toast -->
+      <div id="toast-banner" class="toast-banner hidden"></div>
+
+    </div>
+  </div>
+
+  <!-- Ordered Classic Scripts (Compatible with both HTTP and file:// without CORS errors) -->
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/caliper.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
