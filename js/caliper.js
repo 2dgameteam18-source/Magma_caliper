@@ -237,7 +237,160 @@
       ctx.restore();
     }
 
-    function render() {}
+    function render() {
+      if (!ctx) return;
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // Workshop blueprint background grid
+      ctx.fillStyle = '#0d1117';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(77, 208, 225, 0.06)';
+      ctx.lineWidth = 1;
+      for (let gx = 0; gx < W; gx += 24) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke();
+      }
+      for (let gy = 0; gy < H; gy += 24) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+      }
+
+      const jawMm = ticksToMm(state.jawTicks);
+      const jawX = getJawX();
+
+      // Main Steel Beam (0 to 40 mm + tail)
+      const beamGrad = ctx.createLinearGradient(0, GEOM.beamY, 0, GEOM.beamY + GEOM.beamH);
+      beamGrad.addColorStop(0, '#cfd8dc');
+      beamGrad.addColorStop(0.5, '#b0bec5');
+      beamGrad.addColorStop(1, '#78909c');
+      ctx.fillStyle = beamGrad;
+      ctx.fillRect(GEOM.zeroX - 34, GEOM.beamY, MAX_MM * GEOM.pxPerMm + 90, GEOM.beamH);
+      ctx.strokeStyle = '#37474f';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(GEOM.zeroX - 34, GEOM.beamY, MAX_MM * GEOM.pxPerMm + 90, GEOM.beamH);
+
+      // Fixed Left Jaw
+      ctx.fillStyle = '#90a4ae';
+      ctx.beginPath();
+      ctx.moveTo(GEOM.zeroX - 28, GEOM.beamY);
+      ctx.lineTo(GEOM.zeroX, GEOM.beamY);
+      ctx.lineTo(GEOM.zeroX, GEOM.jawBottomY);
+      ctx.lineTo(GEOM.zeroX - 10, GEOM.jawBottomY);
+      ctx.lineTo(GEOM.zeroX - 28, GEOM.jawTopY + 32);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Upper inside-jaw horn (aesthetic realism)
+      ctx.beginPath();
+      ctx.moveTo(GEOM.zeroX - 16, GEOM.beamY);
+      ctx.lineTo(GEOM.zeroX, GEOM.beamY);
+      ctx.lineTo(GEOM.zeroX, GEOM.beamY - 34);
+      ctx.lineTo(GEOM.zeroX - 16, GEOM.beamY - 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Main Scale Millimetre Graduations (0..40 mm)
+      ctx.fillStyle = '#102027';
+      ctx.strokeStyle = '#102027';
+      ctx.font = 'bold 11px Consolas, monospace';
+      ctx.textAlign = 'center';
+      for (let mm = 0; mm <= MAX_MM; mm++) {
+        const x = GEOM.zeroX + mm * GEOM.pxPerMm;
+        const tickLen = mm % 10 === 0 ? 18 : mm % 5 === 0 ? 13 : 8;
+        ctx.lineWidth = mm % 5 === 0 ? 1.6 : 1;
+        ctx.beginPath();
+        ctx.moveTo(x, GEOM.beamY + GEOM.beamH);
+        ctx.lineTo(x, GEOM.beamY + GEOM.beamH - tickLen);
+        ctx.stroke();
+        if (mm % 5 === 0) {
+          ctx.fillText(String(mm), x, GEOM.beamY + 16);
+        }
+      }
+
+      // Metal Component placed between fixed jaw (0) and actualMm
+      if (state.challenge) {
+        const compWidth = state.challenge.actualMm * GEOM.pxPerMm;
+        drawComponentShape(state.challenge.partType, GEOM.zeroX, 174, compWidth);
+      }
+
+      // Movable Vernier Carriage & Jaw
+      const vernierSpanPx = 19 * GEOM.pxPerMm; // 20 vernier divisions = 19 mm
+      const carriageW = vernierSpanPx + 24;
+      const carriageGrad = ctx.createLinearGradient(0, GEOM.beamY - 6, 0, GEOM.beamY + GEOM.beamH + 26);
+      carriageGrad.addColorStop(0, '#546e7a');
+      carriageGrad.addColorStop(0.5, '#37474f');
+      carriageGrad.addColorStop(1, '#263238');
+
+      // Movable lower jaw
+      ctx.fillStyle = '#b0bec5';
+      ctx.strokeStyle = '#263238';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(jawX, GEOM.beamY + GEOM.beamH);
+      ctx.lineTo(jawX + 26, GEOM.beamY + GEOM.beamH);
+      ctx.lineTo(jawX + 26, GEOM.jawTopY + 34);
+      ctx.lineTo(jawX + 10, GEOM.jawBottomY);
+      ctx.lineTo(jawX, GEOM.jawBottomY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Movable upper horn
+      ctx.beginPath();
+      ctx.moveTo(jawX, GEOM.beamY);
+      ctx.lineTo(jawX + 16, GEOM.beamY - 12);
+      ctx.lineTo(jawX, GEOM.beamY - 34);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Vernier slider body (with window showing main scale above)
+      ctx.fillStyle = carriageGrad;
+      ctx.strokeStyle = state.dragging ? '#ffd54f' : '#78909c';
+      ctx.lineWidth = 2;
+      ctx.fillRect(jawX - 4, GEOM.beamY + GEOM.beamH - 2, carriageW, 30);
+      ctx.strokeRect(jawX - 4, GEOM.beamY + GEOM.beamH - 2, carriageW, 30);
+
+      // Thumb grip knurling
+      ctx.fillStyle = '#ff9800';
+      ctx.fillRect(jawX + carriageW - 36, GEOM.beamY + GEOM.beamH + 20, 28, 12);
+      ctx.strokeStyle = '#263238';
+      for (let k = 0; k < 5; k++) {
+        ctx.beginPath();
+        ctx.moveTo(jawX + carriageW - 32 + k * 5, GEOM.beamY + GEOM.beamH + 22);
+        ctx.lineTo(jawX + carriageW - 32 + k * 5, GEOM.beamY + GEOM.beamH + 30);
+        ctx.stroke();
+      }
+
+      // 20-division Vernier Scale graduations (0.95 mm pitch)
+      const alignedIdx = Math.round((jawMm * 20) % 20);
+      for (let i = 0; i <= 20; i++) {
+        const vx = jawX + i * 0.95 * GEOM.pxPerMm;
+        const isAligned = i === alignedIdx;
+        ctx.strokeStyle = isAligned ? '#2ee59d' : '#4dd0e1';
+        ctx.lineWidth = isAligned ? 2 : 1;
+        const tH = i % 2 === 0 ? 11 : 7;
+        ctx.beginPath();
+        ctx.moveTo(vx, GEOM.beamY + GEOM.beamH - 2);
+        ctx.lineTo(vx, GEOM.beamY + GEOM.beamH - 2 + tH);
+        ctx.stroke();
+      }
+
+      // Vernier "0" label & aligned reading callout
+      ctx.fillStyle = '#ffd54f';
+      ctx.font = 'bold 10px Consolas, monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('0', jawX, GEOM.beamY + GEOM.beamH + 20);
+
+      // Instruction hint at bottom left
+      ctx.fillStyle = '#90a4ae';
+      ctx.font = '12px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('Drag the slider, scroll wheel, or press ↑ / ↓ to adjust jaws in exact 0.05 mm steps.', 26, H - 16);
+
+    }
     bindEvents();
 
     return {
