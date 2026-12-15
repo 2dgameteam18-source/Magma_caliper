@@ -191,6 +191,193 @@
         exitGate: { x: 1920, y: 284, w: 56, h: 86 }
       },
 
+      // ============================================================
+      // LEVEL 3: Lava Bridge (Easy-Medium) — 4 challenges, 3 moving platforms
+      // ============================================================
+      {
+        id: 3,
+        name: 'Lava Bridge',
+        difficulty: 'Easy-Medium',
+        description: 'Cross the shattered magma bridge piers and verify 4 structural measurements.',
+        width: 2260,
+        height: 720,
+        theme: {
+          skyTop: '#1a0a09',
+          skyBottom: '#3c140d',
+          basaltMain: '#3e2929',
+          basaltTop: '#664343',
+          accentGlow: '#ff5722',
+          machinery: 'pipes'
+        },
+        spawn: { x: 60, y: 480 },
+        wind: { enabled: false },
+        platforms: [
+          { id: 'l3_p1', x: 0, y: 540, w: 280, h: 180, type: 'basalt' },
+          { id: 'l3_p2', x: 380, y: 480, w: 160, h: 240, type: 'bridge' },
+          { id: 'l3_m1', x: 600, y: 460, startX: 600, startY: 460, endX: 770, endY: 410, w: 115, h: 24, speed: 1.35, phase: 0, type: 'moving' },
+          { id: 'l3_p3', x: 940, y: 410, w: 250, h: 310, type: 'bridge' },
+          { id: 'l3_m2', x: 1250, y: 430, startX: 1250, startY: 460, endX: 1410, endY: 460, w: 110, h: 24, speed: 1.5, phase: 1.2, type: 'moving' },
+          { id: 'l3_p4', x: 1580, y: 450, w: 220, h: 270, type: 'bridge' },
+          { id: 'l3_m3', x: 1850, y: 430, startX: 1850, startY: 460, endX: 1850, endY: 320, w: 100, h: 24, speed: 1.4, phase: 0.4, type: 'moving' },
+          { id: 'l3_p5', x: 2010, y: 340, w: 250, h: 380, type: 'basalt' },
+          // High challenge alcove
+          { id: 'l3_p6', x: 430, y: 350, w: 110, h: 22, type: 'steel' }
+        ],
+        lavaZones: [
+          { x: 280, y: 645, w: 100, h: 75 },
+          { x: 540, y: 645, w: 400, h: 75 },
+          { x: 1190, y: 645, w: 390, h: 75 },
+          { x: 1800, y: 645, w: 210, h: 75 }
+        ],
+        vents: [],
+        checkpoints: [
+          { id: 'l3_cp1', x: 980, y: 354, w: 32, h: 56, activated: false }
+        ],
+        stations: [
+          {
+            id: 'l3_s1',
+            name: 'West Pier Inspection',
+            x: 1060,
+            y: 346,
+            w: 58,
+            h: 64,
+            assistContact: true,
+            challenges: [
+              ch('Bridge Tie Rod', 'pin', 19.35, 19.30, 0.10),
+              ch('Cracked Rivet Flange', 'flange', 15.80, 15.50, 0.15)
+            ]
+          },
+          {
+            id: 'l3_s2',
+            name: 'Mid-Span Station',
+            x: 1660,
+            y: 386,
+            w: 58,
+            h: 64,
+            assistContact: false,
+            challenges: [
+              ch('Anchor Bolt', 'pin', 23.00, 23.05, 0.10)
+            ]
+          },
+          {
+            id: 'l3_s3',
+            name: 'East Gate Station',
+            x: 2045,
+            y: 276,
+            w: 58,
+            h: 64,
+            assistContact: false,
+            challenges: [
+              ch('Gate Actuator Gear', 'gear', 26.40, 26.00, 0.15)
+            ]
+          }
+        ],
+        tokens: [
+          tok(180, 506, false),
+          tok(470, 316, false),
+          tok(720, 390, false),
+          tok(1010, 376, false),
+          tok(1340, 410, false),
+          tok(1615, 416, false),
+          tok(1890, 275, false),
+          tok(2120, 306, false)
+        ],
+        exitGate: { x: 2165, y: 254, w: 56, h: 86 }
+      },
+
+      // ============================================================
+      // LEVEL 4: Basalt Factory (Medium) — 5 challenges, timed sorting
+      // ============================================================
+      {
+        id: 4,
+        name: 'Basalt Factory',
+        difficulty: 'Medium',
+        description: 'Operate automated foundry lines with 5 timed precision checks (±0.10 mm).',
+        width: 2420,
+        height: 760,
+        theme: {
+          skyTop: '#0d1014',
+          skyBottom: '#231a1f',
+          basaltMain: '#2d313a',
+          basaltTop: '#4e5563',
+          accentGlow: '#ffb300',
+          machinery: 'pistons'
+        },
+        spawn: { x: 65, y: 540 },
+        wind: { enabled: false },
+        platforms: [
+          { id: 'l4_p1', x: 0, y: 600, w: 320, h: 160, type: 'steel' },
+          { id: 'l4_p2', x: 390, y: 540, w: 260, h: 220, type: 'basalt' },
+          { id: 'l4_m1', x: 710, y: 520, startX: 710, startY: 540, endX: 710, endY: 380, w: 110, h: 24, speed: 1.5, phase: 0, type: 'moving' },
+          { id: 'l4_p3', x: 880, y: 390, w: 310, h: 370, type: 'steel' },
+          { id: 'l4_p4', x: 1270, y: 470, w: 230, h: 290, type: 'basalt' },
+          { id: 'l4_m2', x: 1560, y: 450, startX: 1560, startY: 450, endX: 1730, endY: 450, w: 110, h: 24, speed: 1.65, phase: 0.8, type: 'moving' },
+          { id: 'l4_p5', x: 1900, y: 420, w: 520, h: 340, type: 'steel' },
+          // Upper catwalk
+          { id: 'l4_p6', x: 1250, y: 320, w: 280, h: 22, type: 'steel' }
+        ],
+        lavaZones: [
+          { x: 320, y: 690, w: 70, h: 70 },
+          { x: 650, y: 690, w: 230, h: 70 },
+          { x: 1190, y: 690, w: 80, h: 70 },
+          { x: 1500, y: 690, w: 400, h: 70 }
+        ],
+        vents: [],
+        checkpoints: [
+          { id: 'l4_cp1', x: 920, y: 334, w: 32, h: 56, activated: false }
+        ],
+        stations: [
+          {
+            id: 'l4_s1',
+            name: 'Press Line Alpha (Timed)',
+            x: 500,
+            y: 476,
+            w: 58,
+            h: 64,
+            challenges: [
+              ch('Foundry Shaft', 'pin', 11.40, 11.50, 0.10, { timeLimitSec: 45 }),
+              ch('Warped Cam Gear', 'gear', 14.85, 14.50, 0.10, { timeLimitSec: 45 })
+            ]
+          },
+          {
+            id: 'l4_s2',
+            name: 'Press Line Beta (Timed)',
+            x: 1030,
+            y: 326,
+            w: 58,
+            h: 64,
+            challenges: [
+              ch('Turbine Bushing', 'bushing', 20.05, 20.00, 0.10, { timeLimitSec: 45 }),
+              ch('Reject Spacer', 'collar', 17.25, 17.50, 0.10, { timeLimitSec: 45 })
+            ]
+          },
+          {
+            id: 'l4_s3',
+            name: 'Final Assembly Bay',
+            x: 2060,
+            y: 356,
+            w: 58,
+            h: 64,
+            challenges: [
+              ch('Drive Coupling', 'flange', 24.60, 24.55, 0.10, { timeLimitSec: 45 })
+            ]
+          }
+        ],
+        tokens: [
+          tok(190, 566, false),
+          tok(430, 506, false),
+          tok(750, 340, false),
+          tok(970, 356, false),
+          tok(1310, 286, false),
+          tok(1440, 286, false),
+          tok(1380, 436, false),
+          tok(1660, 395, false),
+          tok(1970, 386, false),
+          tok(2190, 386, false)
+        ],
+        exitGate: { x: 2310, y: 334, w: 56, h: 86 }
+      },
+
     ];
   }
   const api = { buildLevelsData };
